@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="auth/simple2fa/db" VERSION="202603310101" COMMENT="Simple 2FA authentication plugin tables">
+  <TABLES>
+    <TABLE NAME="auth_simple2fa" COMMENT="Stores 2FA secrets for site administrators">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="User ID"/>
+        <FIELD NAME="secret" TYPE="text" NOTNULL="true" COMMENT="Encrypted TOTP secret"/>
+        <FIELD NAME="confirmed" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Whether 2FA has been confirmed"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Time record was created"/>
+        <FIELD NAME="lastcode" TYPE="char" LENGTH="6" NOTNULL="false" COMMENT="Last verified TOTP code — replay attack prevention; NULL = never verified (v1.3.3)"/>
+        <FIELD NAME="lastcodetime" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Timeslice (floor(time/30)) when lastcode was verified (v1.3.2)"/>
+        <FIELD NAME="failedattempts" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Consecutive failed TOTP attempts — brute force protection (v1.3.2)"/>
+        <FIELD NAME="lockuntil" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Unix timestamp until which 2FA login is locked; 0 = unlocked (v1.3.2)"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid_unique" TYPE="unique" FIELDS="userid"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>

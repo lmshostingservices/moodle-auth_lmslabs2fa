@@ -1,9 +1,9 @@
 {
   "component": "auth_simple2fa",
-  "version": "1.5.1",
-  "numeric_version": "2026041000151",
-  "build_id": "f6a7b8c9d0e10006",
-  "build_timestamp": "2026-04-10T00:00:00.000Z",
+  "version": "1.5.6",
+  "numeric_version": "2026072300",
+  "build_id": "d323b006ad86e22c",
+  "build_timestamp": "2026-08-11T00:00:00.000Z",
   "folder": "auth_simple2fa",
-  "verification": "curl-fix-moodle-curl-class-v1.5.1"
+  "verification": "10digit-migration-1.5.6"
 }

@@ -33,7 +33,6 @@ require_once($CFG->libdir . '/authlib.php');
  * Simple 2FA authentication plugin.
  */
 class auth_plugin_simple2fa extends auth_plugin_base {
-
     /**
      * Constructor.
      */

@@ -31,7 +31,6 @@ require_once($CFG->libdir . '/filelib.php');
  * Simple OAuth2/OIDC client for SSO authentication.
  */
 class simple2fa_sso_client {
-
     /**
      * Exchange authorization code for access token.
      *

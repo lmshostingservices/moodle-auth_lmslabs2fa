@@ -29,7 +29,6 @@ namespace auth_simple2fa;
 defined('MOODLE_INTERNAL') || die();
 
 class totp {
-
     private static $base32chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
     /**

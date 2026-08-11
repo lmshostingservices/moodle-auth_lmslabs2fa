@@ -115,3 +115,13 @@ $string['qrcode_alt']         = 'QR code — scan with Microsoft Authenticator, 
 $string['lost_authenticator_hint']     = 'Got a new phone or switched to a different authenticator app?';
 $string['reset_authenticator']         = 'Set up a new authenticator app';
 $string['reset_authenticator_confirm'] = 'This will generate a new QR code and invalidate your current authenticator app entry. You will need to scan the new QR code with your app.\n\nAre you sure you want to continue?';
+
+$string['privacy:metadata'] = 'The auth_simple2fa plugin does not store any personal data.';
+$string['privacy:metadata:auth_simple2fa'] = 'The Simple 2FA plugin stores each administrator\'s TOTP configuration.';
+$string['privacy:metadata:auth_simple2fa:userid'] = 'The Moodle user ID.';
+$string['privacy:metadata:auth_simple2fa:secret'] = 'The encrypted TOTP secret key.';
+$string['privacy:metadata:auth_simple2fa:confirmed'] = 'Whether the user has confirmed their 2FA setup.';
+$string['privacy:metadata:auth_simple2fa:timecreated'] = 'The time the 2FA record was created.';
+$string['privacy:metadata:auth_simple2fa:lastcodetime'] = 'The time slot of the last verified code.';
+$string['privacy:metadata:auth_simple2fa:failedattempts'] = 'The number of consecutive failed login attempts.';
+$string['privacy:metadata:auth_simple2fa:lockuntil'] = 'The time until which 2FA login is locked.';

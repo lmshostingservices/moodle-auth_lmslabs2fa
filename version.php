@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026072300204;
+$plugin->version   = 2026072300207;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500]; // Moodle 4.0 to 5.x
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.5'; // FIX: QR code re-enrolment — users with a new phone or switching to Microsoft Authenticator can now tap "Set up a new authenticator app" on the 2FA login page to get a fresh QR code without admin intervention. Updated strings to mention Microsoft Authenticator alongside Google Authenticator. No DB schema changes.
+$plugin->release   = '1.5.6'; // FIX: QR code re-enrolment — users with a new phone or switching to Microsoft Authenticator can now tap "Set up a new authenticator app" on the 2FA login page to get a fresh QR code without admin intervention. Updated strings to mention Microsoft Authenticator alongside Google Authenticator. No DB schema changes.

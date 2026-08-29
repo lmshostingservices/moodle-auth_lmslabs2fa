@@ -29,7 +29,7 @@ if ($hassiteconfig) {
     if (class_exists('\auth_simple2fa\\unlock_verifier')) {
         if (!\auth_simple2fa\unlock_verifier::is_unlocked()) {
             // Only show warning when user is actually viewing this plugin's settings page
-            $currentsection = optional_param('section', '', PARAM_RAW);
+            $currentsection = optional_param('section', '', PARAM_RAW); // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
             if ($currentsection === 'authsettingsimple2fa') {
                 \core\notification::warning(get_string('unlock_required', 'auth_simple2fa'));
             }

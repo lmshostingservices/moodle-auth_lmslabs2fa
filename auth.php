@@ -92,11 +92,9 @@ class auth_plugin_simple2fa extends auth_plugin_base {
             return;
         }
 
-        // Bypass 2FA for web service token requests.
-        if (get_config('auth_simple2fa', 'bypass_webservice')) {
-            if (defined('WS_SERVER') && WS_SERVER) {
-                return;
-            }
+        // Keep both enforcement hooks on the same strict web-service rule.
+        if (auth_simple2fa_bypass_webservice_request()) {
+            return;
         }
 
         // Redirect to 2FA verification

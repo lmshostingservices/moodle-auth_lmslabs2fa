@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026082901;
+$plugin->version   = 2026090801;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500]; // Moodle 4.0 to 5.x
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.7'; // RELEASE RECOVERY: Republished the reviewed authoritative source under a new immutable tag because the historical tag contained a different source tree. No functional changes.
+$plugin->release   = '1.5.8'; // Web-service token requests bypass only the interactive 2FA redirect through Moodle's WS_SERVER runtime guard.

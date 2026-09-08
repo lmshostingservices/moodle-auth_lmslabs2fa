@@ -28,5 +28,10 @@ function xmldb_auth_simple2fa_upgrade($oldversion) {
     if ($oldversion < 2026072300) {
         upgrade_plugin_savepoint(true, 2026072300, 'auth', 'simple2fa');
     }
+    if ($oldversion < 2026090801) {
+        // No schema change: advance the installed version for the web-service
+        // request handling fix.
+        upgrade_plugin_savepoint(true, 2026090801, 'auth', 'simple2fa');
+    }
     return true;
 }

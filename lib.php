@@ -25,6 +25,23 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
+ * Whether this request may skip the interactive 2FA challenge.
+ *
+ * The path alone is deliberately insufficient: Moodle defines WS_SERVER only
+ * while running an actual web-service server, where token authentication is
+ * still performed by Moodle before protected functions are executed.
+ *
+ * @return bool
+ */
+function auth_simple2fa_bypass_webservice_request(): bool {
+    if (!get_config('auth_simple2fa', 'bypass_webservice')) {
+        return false;
+    }
+
+    return defined('WS_SERVER') && WS_SERVER;
+}
+
+/**
  * Return true if the given user has been assigned any of the given role shortnames
  * in any context (system, course category, course, or module).
  *
@@ -167,6 +184,12 @@ function auth_simple2fa_after_require_login() {
 
     // Check role-based enforcement settings.
     if (!auth_simple2fa_user_requires_2fa($USER)) {
+        return;
+    }
+
+    // Token-authenticated web-service calls must return the service response,
+    // not an interactive 2FA redirect. Moodle still rejects invalid tokens.
+    if (auth_simple2fa_bypass_webservice_request()) {
         return;
     }
 

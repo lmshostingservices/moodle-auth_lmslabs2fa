@@ -1,3 +1,9 @@
+## [v1.5.8] - 2026-09-08
+
+### Fixed
+- Authenticated Moodle web-service token requests now bypass the interactive Simple2FA redirect in both enforcement hooks when the existing Web service token requests setting is enabled.
+- Ordinary browser logins still require 2FA, and invalid web-service tokens remain subject to Moodle's standard rejection.
+
 ## [v1.5.7] - 2026-08-29
 
 ### Changed

@@ -1,3 +1,8 @@
+## [v1.5.9] - 2026-09-08
+
+### Changed
+- Rebuilt the v1.5.8 web-service handling fix without internal release metadata in the public Moodle package.
+
 ## [v1.5.8] - 2026-09-08
 
 ### Fixed

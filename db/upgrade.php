@@ -33,5 +33,9 @@ function xmldb_auth_simple2fa_upgrade($oldversion) {
         // request handling fix.
         upgrade_plugin_savepoint(true, 2026090801, 'auth', 'simple2fa');
     }
+    if ($oldversion < 2026090802) {
+        // No schema change: clean Marketplace rebuild.
+        upgrade_plugin_savepoint(true, 2026090802, 'auth', 'simple2fa');
+    }
     return true;
 }

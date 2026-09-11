@@ -121,12 +121,26 @@ class totp {
      * @return string|null PNG data URI (data:image/png;base64,…) or null.
      */
     public static function qr_data_uri(string $label, string $secret, string $issuer = 'Moodle'): ?string {
-        // Moodle 4.1+ bundles endroid/qr-code as part of the MFA (tool_mfa) plugin.
+        $url = self::otpauth_url($label, $secret, $issuer);
+
+        // BUG-2FA-12 FIX: Generate the QR code with the plugin's own encoder.
+        // The previous implementation relied on \Endroid\QrCode, which is NOT
+        // autoloadable on every Moodle install, so qr_data_uri() returned null and
+        // users only ever saw the deep-link button and the manual key — no QR code,
+        // despite the page telling them to scan one.
+        require_once(__DIR__ . '/qrencoder.php');
+        $datauri = qrencoder::data_uri($url, 240);
+        if ($datauri !== null) {
+            return $datauri;
+        }
+
+        // Belt and braces: if the payload were ever too long for the built-in
+        // encoder (versions 1-15), fall back to endroid where it is available.
         if (class_exists('\Endroid\QrCode\Builder\Builder')) {
             try {
                 $result = \Endroid\QrCode\Builder\Builder::create()
-                    ->data(self::otpauth_url($label, $secret, $issuer))
-                    ->size(200)
+                    ->data($url)
+                    ->size(240)
                     ->margin(10)
                     ->build();
                 return $result->getDataUri();

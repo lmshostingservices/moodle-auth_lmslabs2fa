@@ -48,6 +48,7 @@ $string['userinfourl_desc'] = 'OAuth2 userinfo endpoint URL';
 // 2FA pages
 $string['twofactorauth'] = 'Two-Factor Authentication';
 $string['scanqrcode'] = 'Scan this QR code with Microsoft Authenticator, Google Authenticator, or any TOTP app';
+$string['setupnoqr'] = 'Set up your authenticator app using the button or the manual key below';
 $string['entercode'] = 'Enter the 6-digit code from your authenticator app';
 $string['verify'] = 'Verify';
 $string['invalidcode'] = 'Invalid verification code. Please try again.';

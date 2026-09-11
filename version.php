@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026090802;
+$plugin->version   = 2026091100;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500]; // Moodle 4.0 to 5.x
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.9'; // Clean Marketplace rebuild of the WS_SERVER web-service bypass fix.
+$plugin->release   = '1.5.10'; // QR code now rendered by the plugin's own encoder — no host library dependency.

@@ -139,33 +139,40 @@ echo html_writer::tag('h2', get_string('twofactorauth', 'auth_simple2fa'));
 
 // Show QR code if not yet confirmed.
 if (!$record->confirmed) {
-    echo html_writer::tag('p', get_string('scanqrcode', 'auth_simple2fa'), ['style' => 'margin: 20px 0;']);
-
     $siteissuer = get_site()->shortname ?: 'Moodle';
+    $otpauthurl = totp::otpauth_url($USER->email, $secret, $siteissuer);
 
     // BUG-2FA-7 FIX: Generate QR code locally — never call an external service.
-    // qr_data_uri() uses Moodle's bundled endroid/qr-code (Moodle 4.1+).
-    // Falls back to an otpauth:// deep-link + manual key on older Moodle.
+    // BUG-2FA-12 FIX: the QR image is now produced by the plugin's own encoder, so it
+    // renders on every install. The deep-link button stays on as a mobile convenience.
     $qrdatauri = totp::qr_data_uri($USER->email, $secret, $siteissuer);
+
+    // Only promise a QR code if one is actually about to be drawn.
+    echo html_writer::tag('p',
+        get_string($qrdatauri ? 'scanqrcode' : 'setupnoqr', 'auth_simple2fa'),
+        ['style' => 'margin: 20px 0;']
+    );
 
     if ($qrdatauri) {
         echo html_writer::empty_tag('img', [
             'src'   => $qrdatauri,
             'alt'   => get_string('qrcode_alt', 'auth_simple2fa'),
-            'style' => 'margin: 20px auto; display: block; border: 1px solid #ddd; padding: 10px; background: white;'
+            'width' => 240,
+            'height' => 240,
+            'style' => 'margin: 20px auto; display: block; border: 1px solid #ddd; padding: 10px; ' .
+                       'background: #fff; max-width: 100%; height: auto;'
         ]);
-    } else {
-        // Library not available: show a mobile deep-link + instructions for desktop.
-        $otpauthurl = totp::otpauth_url($USER->email, $secret, $siteissuer);
-        echo html_writer::tag('div',
-            html_writer::link($otpauthurl, get_string('totp_open_app', 'auth_simple2fa'),
-                ['class' => 'btn btn-info', 'style' => 'margin: 10px 0;']),
-            ['style' => 'text-align: center; margin: 10px 0;']
-        );
-        echo html_writer::tag('p', get_string('totp_open_app_hint', 'auth_simple2fa'),
-            ['style' => 'color: #888; font-size: 12px; margin: 5px 0;']
-        );
     }
+
+    // Mobile deep-link + instructions for desktop.
+    echo html_writer::tag('div',
+        html_writer::link($otpauthurl, get_string('totp_open_app', 'auth_simple2fa'),
+            ['class' => 'btn btn-info', 'style' => 'margin: 10px 0;']),
+        ['style' => 'text-align: center; margin: 10px 0;']
+    );
+    echo html_writer::tag('p', get_string('totp_open_app_hint', 'auth_simple2fa'),
+        ['style' => 'color: #888; font-size: 12px; margin: 5px 0;']
+    );
 
     echo html_writer::tag('p',
         html_writer::tag('strong', get_string('manualentrycode', 'auth_simple2fa') . ': ') .

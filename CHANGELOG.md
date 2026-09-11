@@ -1,3 +1,13 @@
+## [v1.5.10] - 2026-09-11
+
+### Fixed
+- The setup QR code now renders on every install. It was previously drawn by `\Endroid\QrCode`, which is not autoloadable on all Moodle sites, so `qr_data_uri()` returned null and users enrolling a new device saw only the deep-link button and manual key while the page still told them to scan a code.
+- QR codes are now produced by a self-contained encoder bundled with the plugin (`classes/qrencoder.php`): byte mode, EC level M, versions 1-15, rendered as a scalable SVG. No external service, no third-party library, no GD requirement.
+
+### Changed
+- The setup page now shows the QR code, the mobile deep-link button and the manual key together, rather than the button only as a fallback.
+- The "Scan this QR code" heading is only shown when a QR code is actually rendered.
+
 ## [v1.5.9] - 2026-09-08
 
 ### Changed

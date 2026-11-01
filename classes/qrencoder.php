@@ -33,7 +33,6 @@ defined('MOODLE_INTERNAL') || die();
  * Minimal, dependency-free QR code generator.
  */
 class qrencoder {
-
     /** @var array Error-correction level M block structure: [ecperblock, g1blocks, g1data, g2blocks, g2data]. */
     private static $ecblocks = [
         1  => [10, 1, 16, 0, 0],

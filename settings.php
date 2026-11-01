@@ -25,14 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    // Check unlock status - only show notification when viewing THIS settings page
-    if (class_exists('\auth_simple2fa\\unlock_verifier')) {
+    // Moodle loads plugin settings while building the wider administration tree.
+    // Keep the network-backed unlock check on this plugin's own settings page.
+    $currentsection = optional_param('section', '', PARAM_ALPHAEXT);
+    if ($currentsection === 'authsettingsimple2fa' && class_exists('\auth_simple2fa\\unlock_verifier')) {
         if (!\auth_simple2fa\unlock_verifier::is_unlocked()) {
-            // Only show warning when user is actually viewing this plugin's settings page
-            $currentsection = optional_param('section', '', PARAM_RAW); // pipeline-ignore: PARAM_RAW — structured or administrator-authored content requires lossless input and is validated by the consuming code.
-            if ($currentsection === 'authsettingsimple2fa') {
-                \core\notification::warning(get_string('unlock_required', 'auth_simple2fa'));
-            }
+            \core\notification::warning(get_string('unlock_required', 'auth_simple2fa'));
         }
     }
 
@@ -178,13 +176,15 @@ if ($hassiteconfig) {
     // Dynamic: one checkbox per Moodle role — covers ALL roles defined on this site.
     // Wrapped in try/catch so a DB or context issue never breaks the settings page.
     $rolenames2fa = [];
-    try {
-        $allroles2fa   = get_all_roles();
-        $systemcontext = context_system::instance();
-        $rolenames2fa  = role_fix_names($allroles2fa, $systemcontext, ROLENAME_BOTH);
-    } catch (\Throwable $e) {
-        // Role list unavailable — dynamic checkboxes will be skipped this load.
-        debugging('auth_simple2fa: could not load roles for settings page: ' . $e->getMessage(), DEBUG_DEVELOPER);
+    if ($currentsection === 'authsettingsimple2fa') {
+        try {
+            $allroles2fa   = get_all_roles();
+            $systemcontext = context_system::instance();
+            $rolenames2fa  = role_fix_names($allroles2fa, $systemcontext, ROLENAME_BOTH);
+        } catch (\Throwable $e) {
+            // Role list unavailable — dynamic checkboxes will be skipped this load.
+            debugging('auth_simple2fa: could not load roles for settings page: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
     }
     foreach ($rolenames2fa as $role) {
         $settings->add(new admin_setting_configcheckbox(

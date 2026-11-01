@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026091100;
+$plugin->version   = 2026110200;
 $plugin->requires  = 2022041900; // Moodle 4.0+
 $plugin->supported = [400, 500]; // Moodle 4.0 to 5.x
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.10'; // QR code now rendered by the plugin's own encoder — no host library dependency.
+$plugin->release   = '1.5.11'; // Avoid unlock and role queries while unrelated admin settings pages load.

@@ -1,3 +1,8 @@
+## [v1.5.11] - 2026-11-02
+
+### Fixed
+- Run unlock verification and load Moodle roles only on this plugin's own settings page, rather than during unrelated administration settings-tree builds.
+
 ## [v1.5.10] - 2026-09-11
 
 ### Fixed

@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026110200;
+$plugin->version   = 2026120700;
 $plugin->requires  = 2022041900; // Moodle 4.0+
-$plugin->supported = [400, 500]; // Moodle 4.0 to 5.x
+$plugin->supported = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.11'; // Avoid unlock and role queries while unrelated admin settings pages load.
+$plugin->release   = '1.5.12'; // Declares Moodle 5.3 support.

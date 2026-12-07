@@ -22,8 +22,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Whether this request may skip the interactive 2FA challenge.
  *
@@ -54,7 +52,7 @@ function auth_simple2fa_user_has_role(int $userid, array $roleshortnames): bool 
     if (empty($roleshortnames)) {
         return false;
     }
-    list($insql, $params) = $DB->get_in_or_equal($roleshortnames, SQL_PARAMS_QM);
+    [$insql, $params] = $DB->get_in_or_equal($roleshortnames, SQL_PARAMS_QM);
     $params[] = $userid;
     return $DB->record_exists_sql(
         "SELECT 1
@@ -86,33 +84,33 @@ function auth_simple2fa_user_requires_2fa($user): bool {
 
     // Site administrators (is_siteadmin — not a Moodle role assignment).
     // Default is 1 (enabled) — preserves the original "admins-only" behaviour.
-    $enforce_admins = isset($config->enforce_admins) ? (int)$config->enforce_admins : 1;
-    if ($enforce_admins && is_siteadmin($user)) {
+    $enforceadmins = isset($config->enforce_admins) ? (int)$config->enforce_admins : 1;
+    if ($enforceadmins && is_siteadmin($user)) {
         return true;
     }
 
     // Dynamic role enforcement: collect every enabled enforce_role_{shortname}
     // in one pass, then fire a single DB query.
-    $enabled_shortnames = [];
+    $enabledshortnames = [];
     $allroles = get_all_roles();
     foreach ($allroles as $role) {
         $key = 'enforce_role_' . $role->shortname;
         if (!empty($config->$key)) {
-            $enabled_shortnames[] = $role->shortname;
+            $enabledshortnames[] = $role->shortname;
         }
     }
-    if (!empty($enabled_shortnames) && auth_simple2fa_user_has_role($user->id, $enabled_shortnames)) {
+    if (!empty($enabledshortnames) && auth_simple2fa_user_has_role($user->id, $enabledshortnames)) {
         return true;
     }
 
     // Backward compatibility: honour legacy enforce_teachers / enforce_students
     // so sites upgrading from v1.3.x are not left without enforcement.
-    $enforce_teachers = isset($config->enforce_teachers) ? (int)$config->enforce_teachers : 0;
-    if ($enforce_teachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
+    $enforceteachers = isset($config->enforce_teachers) ? (int)$config->enforce_teachers : 0;
+    if ($enforceteachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
         return true;
     }
-    $enforce_students = isset($config->enforce_students) ? (int)$config->enforce_students : 0;
-    if ($enforce_students && auth_simple2fa_user_has_role($user->id, ['student'])) {
+    $enforcestudents = isset($config->enforce_students) ? (int)$config->enforce_students : 0;
+    if ($enforcestudents && auth_simple2fa_user_has_role($user->id, ['student'])) {
         return true;
     }
 
@@ -136,33 +134,33 @@ function auth_simple2fa_user_sso_allowed($user): bool {
     $config = get_config('auth_simple2fa');
 
     // Site administrators (is_siteadmin — not a Moodle role assignment).
-    $allow_admins = isset($config->sso_allow_admins) ? (int)$config->sso_allow_admins : 1;
-    if ($allow_admins && is_siteadmin($user)) {
+    $allowadmins = isset($config->sso_allow_admins) ? (int)$config->sso_allow_admins : 1;
+    if ($allowadmins && is_siteadmin($user)) {
         return true;
     }
 
     // Dynamic role access: collect every enabled sso_allow_role_{shortname}
     // in one pass, then fire a single DB query.
-    $allowed_shortnames = [];
+    $allowedshortnames = [];
     $allroles = get_all_roles();
     foreach ($allroles as $role) {
         $key = 'sso_allow_role_' . $role->shortname;
         if (!empty($config->$key)) {
-            $allowed_shortnames[] = $role->shortname;
+            $allowedshortnames[] = $role->shortname;
         }
     }
-    if (!empty($allowed_shortnames) && auth_simple2fa_user_has_role($user->id, $allowed_shortnames)) {
+    if (!empty($allowedshortnames) && auth_simple2fa_user_has_role($user->id, $allowedshortnames)) {
         return true;
     }
 
     // Backward compatibility: honour legacy sso_allow_teachers / sso_allow_students
     // so sites upgrading from v1.3.x keep their existing access rules.
-    $allow_teachers = isset($config->sso_allow_teachers) ? (int)$config->sso_allow_teachers : 1;
-    if ($allow_teachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
+    $allowteachers = isset($config->sso_allow_teachers) ? (int)$config->sso_allow_teachers : 1;
+    if ($allowteachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
         return true;
     }
-    $allow_students = isset($config->sso_allow_students) ? (int)$config->sso_allow_students : 1;
-    if ($allow_students && auth_simple2fa_user_has_role($user->id, ['student'])) {
+    $allowstudents = isset($config->sso_allow_students) ? (int)$config->sso_allow_students : 1;
+    if ($allowstudents && auth_simple2fa_user_has_role($user->id, ['student'])) {
         return true;
     }
 
@@ -220,9 +218,9 @@ function auth_simple2fa_after_require_login() {
     // hole allowing unverified admins to access any admin page. Now only the
     // upgrade/install paths (which run before Moodle session is fully available)
     // are exempted. All other admin pages correctly enforce 2FA.
-    $is_upgrade_path = strpos($scriptname, '/admin/cli/') !== false
+    $isupgradepath = strpos($scriptname, '/admin/cli/') !== false
         || preg_match('#/admin/(upgrade|index)\.php$#', $scriptname);
-    if ($is_upgrade_path) {
+    if ($isupgradepath) {
         return;
     }
 

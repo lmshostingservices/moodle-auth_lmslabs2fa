@@ -39,13 +39,13 @@ class simple2fa_sso_client {
      */
     public function exchange($code) {
         $curl = new curl();
-        
+
         $params = [
             'grant_type' => 'authorization_code',
             'code' => $code,
             'redirect_uri' => (new moodle_url('/auth/simple2fa/sso/callback.php'))->out(false),
             'client_id' => get_config('auth_simple2fa', 'clientid'),
-            'client_secret' => get_config('auth_simple2fa', 'clientsecret')
+            'client_secret' => get_config('auth_simple2fa', 'clientsecret'),
         ];
 
         $tokenurl = get_config('auth_simple2fa', 'tokenurl');
@@ -63,7 +63,7 @@ class simple2fa_sso_client {
     public function userinfo($token) {
         $curl = new curl();
         $curl->setHeader(['Authorization: Bearer ' . $token]);
-        
+
         $userinfourl = get_config('auth_simple2fa', 'userinfourl');
         $response = $curl->get($userinfourl);
 

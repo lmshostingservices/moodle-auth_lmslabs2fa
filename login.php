@@ -44,17 +44,17 @@ require_once(__DIR__ . '/classes/totp.php');
 
 use auth_simple2fa\totp;
 
-// Get or create 2FA record for this user
+// Get or create 2FA record for this user.
 $record = $DB->get_record('auth_simple2fa', ['userid' => $USER->id]);
 
 if (!$record) {
-    // Generate new secret
+    // Generate new secret.
     $secret = totp::create_secret();
     $record = (object)[
         'userid' => $USER->id,
-        'secret' => base64_encode($secret), // Simple encoding for storage
+        'secret' => base64_encode($secret), // Simple encoding for storage.
         'confirmed' => 0,
-        'timecreated' => time()
+        'timecreated' => time(),
     ];
     $record->id = $DB->insert_record('auth_simple2fa', $record);
 } else {
@@ -78,29 +78,28 @@ if (optional_param('reset_2fa', false, PARAM_BOOL)) {
     redirect(new moodle_url('/auth/simple2fa/login.php'));
 }
 
-// Handle form submission
+// Handle form submission.
 if (optional_param('submit', false, PARAM_BOOL)) {
     require_sesskey();
     $code = required_param('code', PARAM_TEXT);
-    $code = preg_replace('/[^0-9]/', '', $code); // Clean to digits only
+    $code = preg_replace('/[^0-9]/', '', $code); // Clean to digits only.
 
     $now             = time();
     $currenttimeslice = (int)floor($now / 30);
-    $lockuntil       = isset($record->lockuntil)     ? (int)$record->lockuntil     : 0;
+    $lockuntil       = isset($record->lockuntil) ? (int)$record->lockuntil : 0;
     $failedattempts  = isset($record->failedattempts) ? (int)$record->failedattempts : 0;
-    $lastcode        = isset($record->lastcode)       ? (string)$record->lastcode   : '';
-    $lastcodetime    = isset($record->lastcodetime)   ? (int)$record->lastcodetime  : 0;
+    $lastcode        = isset($record->lastcode) ? (string)$record->lastcode : '';
+    $lastcodetime    = isset($record->lastcodetime) ? (int)$record->lastcodetime : 0;
 
     // BUG-2FA-9 FIX: Brute force protection — check lockout before attempting verification.
     if ($lockuntil > $now) {
         $remaining = (int)ceil(($lockuntil - $now) / 60);
         $error = get_string('totp_locked', 'auth_simple2fa', $remaining);
 
-    // BUG-2FA-8 FIX: Replay attack prevention — reject codes that have already been used
-    // within the current ±1 timeslice window (codes remain mathematically valid for ~90 s).
+        // BUG-2FA-8 FIX: Replay attack prevention — reject codes that have already been used
+        // within the current ±1 timeslice window (codes remain mathematically valid for ~90 s).
     } else if (strlen($lastcode) === 6 && $code === $lastcode && $currenttimeslice <= $lastcodetime + 1) {
         $error = get_string('totp_replay', 'auth_simple2fa');
-
     } else if (totp::verify($secret, $code)) {
         // Successful verification: mark confirmed, reset counters, record used code.
         $record->confirmed     = 1;
@@ -115,7 +114,6 @@ if (optional_param('submit', false, PARAM_BOOL)) {
 
         // Redirect to success/continue page.
         redirect(new moodle_url('/auth/simple2fa/verify.php'));
-
     } else {
         // Failed attempt: increment counter, lock after 10 consecutive failures.
         $failedattempts++;
@@ -148,7 +146,8 @@ if (!$record->confirmed) {
     $qrdatauri = totp::qr_data_uri($USER->email, $secret, $siteissuer);
 
     // Only promise a QR code if one is actually about to be drawn.
-    echo html_writer::tag('p',
+    echo html_writer::tag(
+        'p',
         get_string($qrdatauri ? 'scanqrcode' : 'setupnoqr', 'auth_simple2fa'),
         ['style' => 'margin: 20px 0;']
     );
@@ -160,33 +159,40 @@ if (!$record->confirmed) {
             'width' => 240,
             'height' => 240,
             'style' => 'margin: 20px auto; display: block; border: 1px solid #ddd; padding: 10px; ' .
-                       'background: #fff; max-width: 100%; height: auto;'
+                       'background: #fff; max-width: 100%; height: auto;',
         ]);
     }
 
     // Mobile deep-link + instructions for desktop.
-    echo html_writer::tag('div',
-        html_writer::link($otpauthurl, get_string('totp_open_app', 'auth_simple2fa'),
-            ['class' => 'btn btn-info', 'style' => 'margin: 10px 0;']),
+    echo html_writer::tag(
+        'div',
+        html_writer::link(
+            $otpauthurl,
+            get_string('totp_open_app', 'auth_simple2fa'),
+            ['class' => 'btn btn-info', 'style' => 'margin: 10px 0;']
+        ),
         ['style' => 'text-align: center; margin: 10px 0;']
     );
-    echo html_writer::tag('p', get_string('totp_open_app_hint', 'auth_simple2fa'),
+    echo html_writer::tag(
+        'p',
+        get_string('totp_open_app_hint', 'auth_simple2fa'),
         ['style' => 'color: #888; font-size: 12px; margin: 5px 0;']
     );
 
-    echo html_writer::tag('p',
+    echo html_writer::tag(
+        'p',
         html_writer::tag('strong', get_string('manualentrycode', 'auth_simple2fa') . ': ') .
         html_writer::tag('code', $secret, ['style' => 'font-size: 14px; letter-spacing: 2px;']),
         ['style' => 'margin: 10px 0; font-size: 12px; color: #666;']
     );
 }
 
-// Show error if any
+// Show error if any.
 if ($error) {
     echo $OUTPUT->notification($error, 'error');
 }
 
-// Verification form
+// Verification form.
 echo html_writer::start_tag('form', ['method' => 'post', 'style' => 'margin-top: 20px;']);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 
@@ -201,7 +207,7 @@ echo html_writer::empty_tag('input', [
     'placeholder' => '123456',
     'autocomplete' => 'one-time-code',
     'inputmode' => 'numeric',
-    'style' => 'font-size: 24px; text-align: center; width: 150px; padding: 10px; letter-spacing: 5px;'
+    'style' => 'font-size: 24px; text-align: center; width: 150px; padding: 10px; letter-spacing: 5px;',
 ]);
 
 echo html_writer::empty_tag('br');
@@ -212,7 +218,7 @@ echo html_writer::empty_tag('input', [
     'name' => 'submit',
     'value' => get_string('verify', 'auth_simple2fa'),
     'class' => 'btn btn-primary',
-    'style' => 'padding: 10px 30px;'
+    'style' => 'padding: 10px 30px;',
 ]);
 
 echo html_writer::end_tag('form');
@@ -220,14 +226,18 @@ echo html_writer::end_tag('form');
 // Re-enrol section — shown to already-confirmed users so they can set up a new device
 // (new phone, switched to Microsoft Authenticator, etc.) without needing admin help.
 if ($record->confirmed) {
-    echo html_writer::start_div('', ['style' => 'margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; text-align: center;']);
-    echo html_writer::tag('p', get_string('lost_authenticator_hint', 'auth_simple2fa'),
+    echo html_writer::start_div('', ['style' => 'margin-top: 24px; padding-top: 16px; border-top: 1px solid' .
+        ' #e5e7eb; text-align: center;']);
+    echo html_writer::tag(
+        'p',
+        get_string('lost_authenticator_hint', 'auth_simple2fa'),
         ['style' => 'font-size: 12px; color: #9ca3af; margin: 0 0 8px;']
     );
     echo html_writer::start_tag('form', ['method' => 'post']);
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'reset_2fa', 'value' => '1']);
-    echo html_writer::tag('button',
+    echo html_writer::tag(
+        'button',
         get_string('reset_authenticator', 'auth_simple2fa'),
         [
             'type'    => 'submit',

@@ -27,7 +27,7 @@ require_login();
 
 global $SESSION, $PAGE, $OUTPUT;
 
-// If not verified, redirect back to login
+// If not verified, redirect back to login.
 if (empty($SESSION->simple2fa_verified)) {
     redirect(new moodle_url('/auth/simple2fa/login.php'));
 }
@@ -46,13 +46,16 @@ echo $OUTPUT->header();
 
 echo html_writer::start_div('simple2fa-success', ['style' => 'max-width: 400px; margin: 60px auto; text-align: center;']);
 
-// Success icon
+// Success icon.
 echo html_writer::tag('div', '✓', ['style' => 'font-size: 60px; color: #28a745; margin-bottom: 20px;']);
 
 echo html_writer::tag('h2', get_string('twofacomplete', 'auth_simple2fa'));
 
-echo html_writer::tag('p', 'Your identity has been verified. You now have full access to the site.', 
-    ['style' => 'color: #666; margin: 20px 0;']);
+echo html_writer::tag(
+    'p',
+    'Your identity has been verified. You now have full access to the site.',
+    ['style' => 'color: #666; margin: 20px 0;']
+);
 
 echo html_writer::link(
     $wantsurl ?: new moodle_url('/my'),

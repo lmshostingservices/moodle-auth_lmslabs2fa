@@ -67,15 +67,15 @@ class auth_plugin_simple2fa extends auth_plugin_base {
     public function loginpage_hook() {
         global $USER, $SESSION, $CFG;
 
-        // Not logged in or guest - nothing to do
+        // Not logged in or guest - nothing to do.
         if (!isloggedin() || isguestuser()) {
             return;
         }
 
-        // Check if plugin is unlocked - if not, 2FA is disabled
+        // Check if plugin is unlocked - if not, 2FA is disabled.
         if (class_exists('\auth_simple2fa\\unlock_verifier')) {
             if (!\auth_simple2fa\unlock_verifier::is_unlocked()) {
-                return; // Plugin not unlocked - skip 2FA
+                return; // Plugin not unlocked - skip 2FA.
             }
         }
 
@@ -87,7 +87,7 @@ class auth_plugin_simple2fa extends auth_plugin_base {
             return;
         }
 
-        // Already verified this session
+        // Already verified this session.
         if (!empty($SESSION->simple2fa_verified)) {
             return;
         }
@@ -97,7 +97,7 @@ class auth_plugin_simple2fa extends auth_plugin_base {
             return;
         }
 
-        // Redirect to 2FA verification
+        // Redirect to 2FA verification.
         redirect(new moodle_url('/auth/simple2fa/login.php'));
     }
 
@@ -112,12 +112,12 @@ class auth_plugin_simple2fa extends auth_plugin_base {
     public function user_authenticated_hook(&$user, $username, $password) {
         global $SESSION;
 
-        // Only site admins require 2FA
+        // Only site admins require 2FA.
         if (!is_siteadmin($user->id)) {
             return true;
         }
 
-        // Mark that 2FA verification is needed
+        // Mark that 2FA verification is needed.
         $SESSION->simple2fa_pending = true;
 
         return true;
@@ -164,10 +164,10 @@ class auth_plugin_simple2fa extends auth_plugin_base {
      *
      * @param object $config
      * @param object $err
-     * @param array $user_fields
+     * @param array $userfields
      */
-    public function config_form($config, $err, $user_fields) {
-        // Configuration is handled via settings.php
+    public function config_form($config, $err, $userfields) {
+        // Configuration is handled via settings.php.
     }
 
     /**
@@ -189,12 +189,12 @@ class auth_plugin_simple2fa extends auth_plugin_base {
     public function loginpage_idp_list($wantsurl) {
         global $CFG;
 
-        // Check if SSO is enabled
+        // Check if SSO is enabled.
         if (!get_config('auth_simple2fa', 'enablesso')) {
             return [];
         }
 
-        // Check if required settings are configured
+        // Check if required settings are configured.
         $clientid = get_config('auth_simple2fa', 'clientid');
         $authurl = get_config('auth_simple2fa', 'authurl');
 
@@ -202,7 +202,7 @@ class auth_plugin_simple2fa extends auth_plugin_base {
             return [];
         }
 
-        // Determine provider name from auth URL
+        // Determine provider name from auth URL.
         $providername = 'SSO Login';
         $iconurl = null;
 
@@ -222,8 +222,8 @@ class auth_plugin_simple2fa extends auth_plugin_base {
             [
                 'url' => new moodle_url('/auth/simple2fa/sso/login.php', ['wantsurl' => $wantsurl]),
                 'name' => get_string('loginwith', 'auth_simple2fa', $providername),
-                'iconurl' => $iconurl
-            ]
+                'iconurl' => $iconurl,
+            ],
         ];
     }
 }

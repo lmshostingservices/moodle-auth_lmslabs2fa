@@ -27,8 +27,6 @@
 
 namespace auth_simple2fa;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Minimal, dependency-free QR code generator.
  */
@@ -209,7 +207,7 @@ class qrencoder {
      * @return array Final codeword sequence.
      */
     private static function interleave(array $codewords, int $version): array {
-        list($ecperblock, $g1blocks, $g1data, $g2blocks, $g2data) = self::$ecblocks[$version];
+        [$ecperblock, $g1blocks, $g1data, $g2blocks, $g2data] = self::$ecblocks[$version];
 
         $datablocks = [];
         $ecblocks = [];
@@ -327,7 +325,7 @@ class qrencoder {
 
         // Finder patterns plus separators.
         foreach ([[0, 0], [$size - 7, 0], [0, $size - 7]] as $pos) {
-            list($fx, $fy) = $pos;
+            [$fx, $fy] = $pos;
             for ($y = -1; $y <= 7; $y++) {
                 for ($x = -1; $x <= 7; $x++) {
                     $py = $fy + $y;
@@ -348,9 +346,11 @@ class qrencoder {
         $centres = self::$alignment[$version];
         foreach ($centres as $cy) {
             foreach ($centres as $cx) {
-                if (($cx === 6 && $cy === 6)
+                if (
+                    ($cx === 6 && $cy === 6)
                     || ($cx === 6 && $cy === $size - 7)
-                    || ($cx === $size - 7 && $cy === 6)) {
+                    || ($cx === $size - 7 && $cy === 6)
+                ) {
                     continue;
                 }
                 for ($y = -2; $y <= 2; $y++) {
@@ -470,14 +470,30 @@ class qrencoder {
                     continue;
                 }
                 switch ($mask) {
-                    case 0: $flip = (($y + $x) % 2 === 0); break;
-                    case 1: $flip = ($y % 2 === 0); break;
-                    case 2: $flip = ($x % 3 === 0); break;
-                    case 3: $flip = (($y + $x) % 3 === 0); break;
-                    case 4: $flip = ((intdiv($y, 2) + intdiv($x, 3)) % 2 === 0); break;
-                    case 5: $flip = ((($y * $x) % 2) + (($y * $x) % 3) === 0); break;
-                    case 6: $flip = (((($y * $x) % 2) + (($y * $x) % 3)) % 2 === 0); break;
-                    default: $flip = (((($y + $x) % 2) + (($y * $x) % 3)) % 2 === 0); break;
+                    case 0:
+                        $flip = (($y + $x) % 2 === 0);
+                        break;
+                    case 1:
+                        $flip = ($y % 2 === 0);
+                        break;
+                    case 2:
+                        $flip = ($x % 3 === 0);
+                        break;
+                    case 3:
+                        $flip = (($y + $x) % 3 === 0);
+                        break;
+                    case 4:
+                        $flip = ((intdiv($y, 2) + intdiv($x, 3)) % 2 === 0);
+                        break;
+                    case 5:
+                        $flip = ((($y * $x) % 2) + (($y * $x) % 3) === 0);
+                        break;
+                    case 6:
+                        $flip = (((($y * $x) % 2) + (($y * $x) % 3)) % 2 === 0);
+                        break;
+                    default:
+                        $flip = (((($y + $x) % 2) + (($y * $x) % 3)) % 2 === 0);
+                        break;
                 }
                 if ($flip) {
                     $matrix[$y][$x] ^= 1;

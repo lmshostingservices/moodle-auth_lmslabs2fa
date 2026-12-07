@@ -34,11 +34,14 @@ if ($hassiteconfig) {
         }
     }
 
-    // Quick Start Guide - Big instruction box at the top
-    $quickstarthtml = '<div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">' .
-        '<h3 style="margin: 0 0 10px 0; font-size: 18px; color: white !important;">Quick Start: 2FA Only (No Settings Required!)</h3>' .
+    // Quick Start Guide - Big instruction box at the top.
+    $quickstarthtml = '<div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;' .
+        ' padding: 20px; border-radius: 8px; margin-bottom: 20px;">' .
+        '<h3 style="margin: 0 0 10px 0; font-size: 18px; color: white !important;">Quick Start: 2FA Only (No' .
+            ' Settings Required!)</h3>' .
         '<p style="margin: 0 0 15px 0; font-size: 14px; opacity: 0.95;">' .
-        'If you only need Two-Factor Authentication for admin accounts, <strong>you don\'t need to fill in any settings on this page</strong>. ' .
+        'If you only need Two-Factor Authentication for admin accounts, <strong>you don\'t need to fill in any' .
+            ' settings on this page</strong>. ' .
         'Just enable the plugin and you\'re done!</p>' .
         '<div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 6px;">' .
         '<p style="margin: 0 0 10px 0; font-size: 14px;"><strong>How it works:</strong></p>' .
@@ -51,45 +54,51 @@ if ($hassiteconfig) {
         '<p style="margin: 15px 0 0 0; font-size: 12px; opacity: 0.8;">' .
         'Compatible with: Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, and any TOTP app.</p>' .
         '</div>';
-    
+
     $settings->add(new admin_setting_heading(
         'auth_simple2fa/quickstart',
         '',
         $quickstarthtml
     ));
 
-    // Check if Central Config plugin is installed (provides site-wide credentials)
+    // Check if Central Config plugin is installed (provides site-wide credentials).
     $centralconfiginstalled = file_exists($CFG->dirroot . '/local/aiconfig/version.php');
-    
-    // API Credentials heading
+
+    // API Credentials heading.
     $settings->add(new admin_setting_heading(
         'auth_simple2fa/apicredentials',
         get_string('apicredentials', 'auth_simple2fa'),
         get_string('apicredentials_desc', 'auth_simple2fa')
     ));
-    
-    // Site ID (fallback if Central Config not installed)
-    $siteid_setting = new admin_setting_configtext(
+
+    // Site ID (fallback if Central Config not installed).
+    $siteidsetting = new admin_setting_configtext(
         'auth_simple2fa/siteid',
         get_string('siteid', 'auth_simple2fa'),
-        get_string('siteid_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'auth_simple2fa') : ''),
+        get_string('siteid_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string(
+            'centralconfig_fallback',
+            'auth_simple2fa'
+        ) : ''),
         '',
         PARAM_TEXT
     );
-    $siteid_setting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
-    $settings->add($siteid_setting);
-    
-    // API Key (fallback if Central Config not installed)
-    $apikey_setting = new admin_setting_configpasswordunmask(
+    $siteidsetting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
+    $settings->add($siteidsetting);
+
+    // API Key (fallback if Central Config not installed).
+    $apikeysetting = new admin_setting_configpasswordunmask(
         'auth_simple2fa/apikey',
         get_string('apikey', 'auth_simple2fa'),
-        get_string('apikey_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'auth_simple2fa') : ''),
+        get_string('apikey_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string(
+            'centralconfig_fallback',
+            'auth_simple2fa'
+        ) : ''),
         ''
     );
-    $apikey_setting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
-    $settings->add($apikey_setting);
+    $apikeysetting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
+    $settings->add($apikeysetting);
 
-    // ── SSO / OAuth2 Configuration ───────────────────────────────────────────
+    // SSO / OAuth2 Configuration
     // BUG-SSO-2 FIX: Added explicit section heading so SSO settings are
     // discoverable. Previously these fields appeared without any heading,
     // making the SSO feature invisible to administrators reviewing settings.
@@ -99,7 +108,7 @@ if ($hassiteconfig) {
         get_string('heading_sso_config_desc', 'auth_simple2fa')
     ));
 
-    // SSO Enable/Disable
+    // SSO Enable/Disable.
     $settings->add(new admin_setting_configcheckbox(
         'auth_simple2fa/enablesso',
         get_string('enablesso', 'auth_simple2fa'),
@@ -107,7 +116,7 @@ if ($hassiteconfig) {
         0
     ));
 
-    // OAuth2 Client ID
+    // OAuth2 Client ID.
     $settings->add(new admin_setting_configtext(
         'auth_simple2fa/clientid',
         get_string('clientid', 'auth_simple2fa'),
@@ -115,7 +124,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // OAuth2 Client Secret
+    // OAuth2 Client Secret.
     $settings->add(new admin_setting_configpasswordunmask(
         'auth_simple2fa/clientsecret',
         get_string('clientsecret', 'auth_simple2fa'),
@@ -123,7 +132,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // Authorization URL
+    // Authorization URL.
     $settings->add(new admin_setting_configtext(
         'auth_simple2fa/authurl',
         get_string('authurl', 'auth_simple2fa'),
@@ -131,7 +140,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // Token URL
+    // Token URL.
     $settings->add(new admin_setting_configtext(
         'auth_simple2fa/tokenurl',
         get_string('tokenurl', 'auth_simple2fa'),
@@ -139,7 +148,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // User Info URL
+    // User Info URL.
     $settings->add(new admin_setting_configtext(
         'auth_simple2fa/userinfourl',
         get_string('userinfourl', 'auth_simple2fa'),
@@ -147,7 +156,7 @@ if ($hassiteconfig) {
         ''
     ));
 
-    // ── Web service bypass ──────────────────────────────────────────────────
+    // Web service bypass.
     $settings->add(new admin_setting_heading(
         'auth_simple2fa/heading_webservice',
         get_string('heading_webservice', 'auth_simple2fa'),
@@ -160,7 +169,7 @@ if ($hassiteconfig) {
         0
     ));
 
-    // ── 2FA Role Enforcement ─────────────────────────────────────────────────
+    // 2FA Role Enforcement
     $settings->add(new admin_setting_heading(
         'auth_simple2fa/heading_2fa_roles',
         get_string('heading_2fa_roles', 'auth_simple2fa'),
@@ -195,7 +204,7 @@ if ($hassiteconfig) {
         ));
     }
 
-    // ── SSO Role Access ──────────────────────────────────────────────────────
+    // SSO Role Access.
     $settings->add(new admin_setting_heading(
         'auth_simple2fa/heading_sso_roles',
         get_string('heading_sso_roles', 'auth_simple2fa'),

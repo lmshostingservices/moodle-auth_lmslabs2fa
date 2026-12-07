@@ -26,9 +26,13 @@
 
 namespace auth_simple2fa;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Totp.
+ *
+ * @package    auth_simple2fa
+ */
 class totp {
+    /** @var string Base32chars. */
     private static $base32chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
     /**
@@ -145,7 +149,8 @@ class totp {
                     ->build();
                 return $result->getDataUri();
             } catch (\Throwable $e) {
-                // Fall through to null return.
+                // Fall through to the null return below.
+                debugging('auth_simple2fa: QR code generation failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
             }
         }
         return null; // Caller should display the otpauth_url() link + manual key.

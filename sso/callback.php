@@ -1,4 +1,18 @@
 <?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 // require_login() — deliberately omitted: this endpoint uses its own authentication or is not a user-facing web page.
 // This file is part of Moodle - http://moodle.org/
 //
@@ -25,24 +39,25 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:ignore moodle.Files.RequireLogin.Missing -- SSO endpoint: the user is not signed in yet.
 require_once(__DIR__ . '/../../../config.php');
 require_once(__DIR__ . '/client.php');
 
 global $CFG, $DB, $SESSION;
 
-// Get authorization code and state from callback
+// Get authorization code and state from callback.
 $code = required_param('code', PARAM_TEXT);
 $state = required_param('state', PARAM_TEXT);
 
-// Verify state to prevent CSRF attacks
+// Verify state to prevent CSRF attacks.
 if (empty($SESSION->simple2fa_oauth_state) || $state !== $SESSION->simple2fa_oauth_state) {
     throw new moodle_exception('invalidoauthstate', 'auth_simple2fa');
 }
 
-// Clear the state
+// Clear the state.
 unset($SESSION->simple2fa_oauth_state);
 
-// Exchange code for tokens
+// Exchange code for tokens.
 $client = new simple2fa_sso_client();
 $token = $client->exchange($code);
 
@@ -50,7 +65,7 @@ if (empty($token['access_token'])) {
     throw new moodle_exception('Failed to obtain access token from identity provider');
 }
 
-// Get user info from identity provider
+// Get user info from identity provider.
 $userinfo = $client->userinfo($token['access_token']);
 
 if (empty($userinfo['email'])) {
@@ -67,11 +82,11 @@ $existing = $DB->get_record('user', ['email' => $email, 'deleted' => 0]);
 // created user has none yet and would always be denied. The role-access
 // settings restrict which EXISTING Moodle users may use SSO — they are
 // not intended to block provisioning of brand-new accounts.
-$is_new_user = !$existing;
+$isnewuser = !$existing;
 $user = $existing;
 
 if (!$user) {
-    // Create new user from SSO data
+    // Create new user from SSO data.
     $user = create_user_record($email, bin2hex(random_bytes(16)));
     $user->email = $email;
     $user->firstname = $userinfo['given_name'] ?? $userinfo['name'] ?? 'SSO';
@@ -91,7 +106,7 @@ if (!$user) {
 // fully authenticated, which is incorrect security behaviour.
 // BUG-SSO-3 FIX (continued): Skip role check for newly provisioned users.
 require_once($CFG->dirroot . '/auth/simple2fa/lib.php');
-if (!$is_new_user && !auth_simple2fa_user_sso_allowed($user)) {
+if (!$isnewuser && !auth_simple2fa_user_sso_allowed($user)) {
     throw new moodle_exception('sso_role_denied', 'auth_simple2fa');
 }
 

@@ -91,8 +91,11 @@ class provider implements
         if (!$context instanceof \context_user) {
             return;
         }
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {auth_lmslabs2fa} WHERE userid = :userid',
-            ['userid' => $context->instanceid]);
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT userid FROM {auth_lmslabs2fa} WHERE userid = :userid',
+            ['userid' => $context->instanceid]
+        );
     }
 
     /**

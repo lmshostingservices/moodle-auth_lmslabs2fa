@@ -19,17 +19,17 @@
  *
  * This is a pure PHP implementation that doesn't require external dependencies.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace auth_simple2fa;
+namespace auth_lmslabs2fa;
 
 /**
  * Totp.
  *
- * @package    auth_simple2fa
+ * @package    auth_lmslabs2fa
  */
 class totp {
     /** @var string Base32chars. */
@@ -150,7 +150,7 @@ class totp {
                 return $result->getDataUri();
             } catch (\Throwable $e) {
                 // Fall through to the null return below.
-                debugging('auth_simple2fa: QR code generation failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+                debugging('auth_lmslabs2fa: QR code generation failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
             }
         }
         return null; // Caller should display the otpauth_url() link + manual key.

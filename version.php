@@ -15,18 +15,18 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Version information for auth_simple2fa.
+ * Version information for auth_lmslabs2fa.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'auth_simple2fa';
-$plugin->version   = 2026120700;
+$plugin->component = 'auth_lmslabs2fa';
+$plugin->version   = 2026120900;
 $plugin->requires  = 2022041900; // Moodle 4.0+.
 $plugin->supported = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.5.12'; // Declares Moodle 5.3 support.
+$plugin->release   = '2.0.0'; // Renamed from auth_simple2fa.

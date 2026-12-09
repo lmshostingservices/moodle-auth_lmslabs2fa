@@ -15,10 +15,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Language strings for auth_simple2fa.
+ * Language strings for auth_lmslabs2fa.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -26,10 +26,10 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['adminsonly'] = 'Two-factor authentication is required for site administrators only.';
 $string['apicredentials'] = 'API Credentials';
-$string['apicredentials_desc'] = 'Enter your AI Grader credentials to enable plugin unlock verification. These credentials are available from your AI Grader dashboard at lms-labs.com.';
+$string['apicredentials_desc'] = 'Enter your LMS Labs credentials to enable plugin unlock verification. These credentials are available from your LMS Labs dashboard at lms-labs.com.';
 $string['apikey'] = 'API Key';
-$string['apikey_desc'] = 'Your API Key from the AI Grader dashboard.';
-$string['auth_simple2fadescription'] = 'Two-factor authentication using Microsoft Authenticator, Google Authenticator, or any TOTP-compatible app, with optional SSO support.';
+$string['apikey_desc'] = 'Your API Key from the LMS Labs dashboard.';
+$string['auth_lmslabs2fadescription'] = 'Two-factor authentication using Microsoft Authenticator, Google Authenticator, or any TOTP-compatible app, with optional SSO support.';
 $string['authurl'] = 'Authorization URL';
 $string['authurl_desc'] = 'OAuth2 authorization endpoint URL';
 $string['bypass_webservice']      = 'Bypass 2FA for web service token requests';
@@ -62,15 +62,24 @@ $string['invalidoauthstate'] = 'Invalid OAuth state - possible CSRF attack';
 $string['loginwith'] = 'Log in with {$a}';
 $string['lost_authenticator_hint']     = 'Got a new phone or switched to a different authenticator app?';
 $string['manualentrycode']    = 'Manual entry key';
-$string['pluginname'] = 'Simple 2FA and SSO';
-$string['privacy:metadata'] = 'The auth_simple2fa plugin does not store any personal data.';
+$string['pluginname'] = 'LMS Labs Two-Factor Login and SSO';
+$string['privacy:metadata:auth_lmslabs2fa'] = 'Each user\'s two-factor authenticator details.';
+$string['privacy:metadata:auth_lmslabs2fa:confirmed'] = 'Whether the user finished setting up their authenticator app.';
+$string['privacy:metadata:auth_lmslabs2fa:failedattempts'] = 'How many wrong codes were entered in a row.';
+$string['privacy:metadata:auth_lmslabs2fa:lastcodetime'] = 'When the last code was accepted, used to stop a code being reused.';
+$string['privacy:metadata:auth_lmslabs2fa:lockuntil'] = 'When a lockout after too many wrong codes ends.';
+$string['privacy:metadata:auth_lmslabs2fa:secret'] = 'The secret key shared with the user\'s authenticator app.';
+$string['privacy:metadata:auth_lmslabs2fa:timecreated'] = 'When the authenticator was set up.';
+$string['privacy:metadata:auth_lmslabs2fa:userid'] = 'The user the authenticator belongs to.';
+$string['privacy:metadata:ssoprovider'] = 'When single sign-on is turned on, users sign in at the identity provider the administrator set up (for example Google or Microsoft), which returns their email address to this site.';
+$string['privacy:metadata:ssoprovider:email'] = 'The email address used to match the signed-in user to a Moodle account.';
 $string['qrcode_alt']         = 'QR code — scan with Microsoft Authenticator, Google Authenticator, or any TOTP app';
 $string['reset_authenticator']         = 'Set up a new authenticator app';
 $string['reset_authenticator_confirm'] = 'This will generate a new QR code and invalidate your current authenticator app entry. You will need to scan the new QR code with your app.\n\nAre you sure you want to continue?';
 $string['scanqrcode'] = 'Scan this QR code with Microsoft Authenticator, Google Authenticator, or any TOTP app';
 $string['setupnoqr'] = 'Set up your authenticator app using the button or the manual key below';
 $string['siteid'] = 'Site ID';
-$string['siteid_desc'] = 'Your unique Site ID from the AI Grader dashboard.';
+$string['siteid_desc'] = 'Your unique Site ID from the LMS Labs dashboard.';
 $string['sso_allow_admins']           = 'Allow SSO for Site Administrators';
 $string['sso_allow_admins_desc']      = 'Site administrators can use SSO to log in.';
 $string['sso_allow_role_desc']        = 'Users assigned the {$a} role in any context are permitted to log in via Single Sign-On.';
@@ -89,7 +98,7 @@ $string['totp_open_app_hint'] = 'On mobile: tap the button above to add your acc
 $string['totp_replay']        = 'This code has already been used. Please wait for your authenticator app to generate a new code before trying again.';
 $string['twofacomplete'] = 'Two-factor authentication verified successfully.';
 $string['twofactorauth'] = 'Two-Factor Authentication';
-$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
+$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your LMS Labs dashboard at lms-labs.com to unlock this plugin.';
 $string['userinfourl'] = 'User Info URL';
 $string['userinfourl_desc'] = 'OAuth2 userinfo endpoint URL';
 $string['verify'] = 'Verify';

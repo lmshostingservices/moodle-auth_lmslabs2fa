@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="auth/simple2fa/db" VERSION="202603310101" COMMENT="Simple 2FA authentication plugin tables">
+<XMLDB PATH="auth/lmslabs2fa/db" VERSION="202603310101" COMMENT="LMS Labs Two-Factor Login tables">
   <TABLES>
-    <TABLE NAME="auth_simple2fa" COMMENT="Stores 2FA secrets for site administrators">
+    <TABLE NAME="auth_lmslabs2fa" COMMENT="Stores 2FA secrets for site administrators">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="User ID"/>

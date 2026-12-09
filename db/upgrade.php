@@ -15,30 +15,19 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * auth_simple2fa file.
+ * Upgrade steps for auth_lmslabs2fa.
  *
- * @package    auth_simple2fa
- * @copyright  2026 LMS-Labs
+ * @package    auth_lmslabs2fa
+ * @copyright  2026 LMS Labs
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Xmldb auth simple2fa upgrade.
+ * Upgrade auth_lmslabs2fa.
  *
- * @param mixed $oldversion
+ * @param int $oldversion The version being upgraded from.
+ * @return bool
  */
-function xmldb_auth_simple2fa_upgrade($oldversion) {
-    if ($oldversion < 2026072300) {
-        upgrade_plugin_savepoint(true, 2026072300, 'auth', 'simple2fa');
-    }
-    if ($oldversion < 2026090801) {
-        // No schema change: advance the installed version for the web-service
-        // request handling fix.
-        upgrade_plugin_savepoint(true, 2026090801, 'auth', 'simple2fa');
-    }
-    if ($oldversion < 2026090802) {
-        // No schema change: clean Marketplace rebuild.
-        upgrade_plugin_savepoint(true, 2026090802, 'auth', 'simple2fa');
-    }
+function xmldb_auth_lmslabs2fa_upgrade($oldversion) {
     return true;
 }

@@ -20,12 +20,12 @@
  * No external services, no third-party libraries, no host dependencies.
  * Produces an SVG image, which renders crisply at any size and needs no GD.
  *
- * @package   auth_simple2fa
+ * @package   auth_lmslabs2fa
  * @copyright 2026 LMS Hosting Services
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace auth_simple2fa;
+namespace auth_lmslabs2fa;
 
 /**
  * Minimal, dependency-free QR code generator.

@@ -34,8 +34,8 @@
  *
  * Redirects to the configured OAuth2/OIDC provider.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -45,24 +45,24 @@ require_once(__DIR__ . '/../../../config.php');
 global $SESSION;
 
 // Check if SSO is enabled.
-if (!get_config('auth_simple2fa', 'enablesso')) {
-    throw new moodle_exception('ssodisabled', 'auth_simple2fa');
+if (!get_config('auth_lmslabs2fa', 'enablesso')) {
+    throw new moodle_exception('ssodisabled', 'auth_lmslabs2fa');
 }
 
 // Generate state token for CSRF protection.
 $state = bin2hex(random_bytes(16));
-$SESSION->simple2fa_oauth_state = $state;
+$SESSION->lmslabs2fa_oauth_state = $state;
 
 // Build authorization URL.
 $params = [
     'response_type' => 'code',
-    'client_id' => get_config('auth_simple2fa', 'clientid'),
-    'redirect_uri' => (new moodle_url('/auth/simple2fa/sso/callback.php'))->out(false),
+    'client_id' => get_config('auth_lmslabs2fa', 'clientid'),
+    'redirect_uri' => (new moodle_url('/auth/lmslabs2fa/sso/callback.php'))->out(false),
     'scope' => 'openid email profile',
     'state' => $state,
 ];
 
-$authurl = get_config('auth_simple2fa', 'authurl');
+$authurl = get_config('auth_lmslabs2fa', 'authurl');
 if (empty($authurl)) {
     throw new moodle_exception('SSO authorization URL not configured');
 }

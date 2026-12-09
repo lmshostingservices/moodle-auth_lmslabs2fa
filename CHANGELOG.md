@@ -1,3 +1,11 @@
+## [v2.0.0] - 2026-12-09
+
+### Changed
+- New name: Simple 2FA and SSO (auth_simple2fa) is now LMS Labs Two-Factor Login and SSO (auth_lmslabs2fa), because another plugin on the Moodle Marketplace already uses the name auth_simple2fa. It installs as a new plugin in auth/lmslabs2fa.
+- Moving from the old plugin: install this one on a site that has auth_simple2fa and it copies the settings and every user's authenticator, so nobody has to scan a new QR code. It takes the old plugin's place in Manage authentication and switches the old plugin's enforcement off, so users are not asked for a code twice. Then uninstall Simple 2FA from Site administration > Plugins > Plugins overview.
+- If you use single sign-on, change the redirect URI at your identity provider (Google, Microsoft, Okta or Auth0) from /auth/simple2fa/sso/callback.php to /auth/lmslabs2fa/sso/callback.php.
+- The privacy provider now describes the stored authenticator details and supports export and deletion.
+
 ## [v1.5.12] - 2026-12-07
 
 ### Changed

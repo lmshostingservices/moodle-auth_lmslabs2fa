@@ -15,22 +15,22 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Plugin unlock verification for AI Grader Time Saving Plugins.
+ * Plugin unlock verification for LMS Labs plugins.
  *
- * @package    auth_simple2fa
- * @copyright  2026 AI Grader
+ * @package    auth_lmslabs2fa
+ * @copyright  2026 LMS Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace auth_simple2fa;
+namespace auth_lmslabs2fa;
 
 /**
  * Unlock verifier.
  *
- * @package    auth_simple2fa
+ * @package    auth_lmslabs2fa
  */
 class unlock_verifier {
-    /** @var string Plugin id. */
+    /** @var string Licence id on lms-labs.com, kept from auth_simple2fa so existing unlocks carry over. */
     const PLUGIN_ID = 'simple2fa';
     /** @var int Credits required. */
     const CREDITS_REQUIRED = 1000;
@@ -39,7 +39,7 @@ class unlock_verifier {
     /** @var string Unlock url. */
     const UNLOCK_URL = 'https://lms-labs.com/api/plugin-unlock';
     /** @var string Cache key. */
-    const CACHE_KEY = 'auth_simple2fa_unlocked';
+    const CACHE_KEY = 'auth_lmslabs2fa_unlocked';
     /** @var int Cache duration. */
     const CACHE_DURATION = 600; // 10 minutes
 
@@ -179,10 +179,10 @@ class unlock_verifier {
 
         // Priority 2: Plugin settings as fallback.
         if (empty($siteid)) {
-            $siteid = get_config('auth_simple2fa', 'siteid');
+            $siteid = get_config('auth_lmslabs2fa', 'siteid');
         }
         if (empty($apikey)) {
-            $apikey = get_config('auth_simple2fa', 'apikey');
+            $apikey = get_config('auth_lmslabs2fa', 'apikey');
         }
 
         return ['siteid' => $siteid ?: '', 'apikey' => $apikey ?: ''];
@@ -192,10 +192,10 @@ class unlock_verifier {
      * Show unlock notice.
      */
     public static function show_unlock_notice(): void {
-        $message = get_string('unlock_required', 'auth_simple2fa');
+        $message = get_string('unlock_required', 'auth_lmslabs2fa');
         if (empty($message) || $message === '[[unlock_required]]') {
             $message = 'This plugin requires ' . self::CREDITS_REQUIRED . ' AI credits to unlock. ' .
-                       'Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
+                       'Please visit your LMS Labs dashboard at lms-labs.com to unlock this plugin.';
         }
         \core\notification::warning($message);
     }

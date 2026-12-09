@@ -15,13 +15,13 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Authentication plugin for Simple 2FA and SSO.
+ * Authentication plugin for LMS Labs Two-Factor Login and SSO.
  *
  * This plugin enforces two-factor authentication for site administrators only.
  * Regular users can log in normally without 2FA requirements.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -30,21 +30,21 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . '/authlib.php');
 
 /**
- * Simple 2FA authentication plugin.
+ * LMS Labs Two-Factor Login authentication plugin.
  */
-class auth_plugin_simple2fa extends auth_plugin_base {
+class auth_plugin_lmslabs2fa extends auth_plugin_base {
     /**
      * Constructor.
      */
     public function __construct() {
-        $this->authtype = 'simple2fa';
-        $this->config = get_config('auth_simple2fa');
+        $this->authtype = 'lmslabs2fa';
+        $this->config = get_config('auth_lmslabs2fa');
     }
 
     /**
-     * Authenticate the user — Simple 2FA is not a primary auth provider.
+     * Authenticate the user — LMS Labs Two-Factor Login is not a primary auth provider.
      *
-     * Simple 2FA is an overlay plugin that enforces a second factor after the
+     * LMS Labs Two-Factor Login is an overlay plugin that enforces a second factor after the
      * primary auth plugin (manual, email, LDAP, etc.) has already authenticated
      * the user. It never handles username/password authentication itself, so
      * this method always returns false.
@@ -73,8 +73,8 @@ class auth_plugin_simple2fa extends auth_plugin_base {
         }
 
         // Check if plugin is unlocked - if not, 2FA is disabled.
-        if (class_exists('\auth_simple2fa\\unlock_verifier')) {
-            if (!\auth_simple2fa\unlock_verifier::is_unlocked()) {
+        if (class_exists('\auth_lmslabs2fa\\unlock_verifier')) {
+            if (!\auth_lmslabs2fa\unlock_verifier::is_unlocked()) {
                 return; // Plugin not unlocked - skip 2FA.
             }
         }
@@ -82,23 +82,23 @@ class auth_plugin_simple2fa extends auth_plugin_base {
         // BUG-2FA-2 FIX: Use role-aware check instead of admin-only hardcode.
         // Previously: if (!is_siteadmin($USER)) which ignored enforce_teachers
         // and enforce_students settings, making those settings non-functional.
-        require_once($CFG->dirroot . '/auth/simple2fa/lib.php');
-        if (!auth_simple2fa_user_requires_2fa($USER)) {
+        require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
+        if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
             return;
         }
 
         // Already verified this session.
-        if (!empty($SESSION->simple2fa_verified)) {
+        if (!empty($SESSION->lmslabs2fa_verified)) {
             return;
         }
 
         // Keep both enforcement hooks on the same strict web-service rule.
-        if (auth_simple2fa_bypass_webservice_request()) {
+        if (auth_lmslabs2fa_bypass_webservice_request()) {
             return;
         }
 
         // Redirect to 2FA verification.
-        redirect(new moodle_url('/auth/simple2fa/login.php'));
+        redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
     }
 
     /**
@@ -118,7 +118,7 @@ class auth_plugin_simple2fa extends auth_plugin_base {
         }
 
         // Mark that 2FA verification is needed.
-        $SESSION->simple2fa_pending = true;
+        $SESSION->lmslabs2fa_pending = true;
 
         return true;
     }
@@ -190,13 +190,13 @@ class auth_plugin_simple2fa extends auth_plugin_base {
         global $CFG;
 
         // Check if SSO is enabled.
-        if (!get_config('auth_simple2fa', 'enablesso')) {
+        if (!get_config('auth_lmslabs2fa', 'enablesso')) {
             return [];
         }
 
         // Check if required settings are configured.
-        $clientid = get_config('auth_simple2fa', 'clientid');
-        $authurl = get_config('auth_simple2fa', 'authurl');
+        $clientid = get_config('auth_lmslabs2fa', 'clientid');
+        $authurl = get_config('auth_lmslabs2fa', 'authurl');
 
         if (empty($clientid) || empty($authurl)) {
             return [];
@@ -208,10 +208,10 @@ class auth_plugin_simple2fa extends auth_plugin_base {
 
         if (strpos($authurl, 'google') !== false || strpos($authurl, 'googleapis') !== false) {
             $providername = 'Google';
-            $iconurl = new moodle_url('/auth/simple2fa/pix/google.svg');
+            $iconurl = new moodle_url('/auth/lmslabs2fa/pix/google.svg');
         } else if (strpos($authurl, 'microsoft') !== false || strpos($authurl, 'login.microsoftonline') !== false) {
             $providername = 'Microsoft';
-            $iconurl = new moodle_url('/auth/simple2fa/pix/microsoft.svg');
+            $iconurl = new moodle_url('/auth/lmslabs2fa/pix/microsoft.svg');
         } else if (strpos($authurl, 'okta') !== false) {
             $providername = 'Okta';
         } else if (strpos($authurl, 'auth0') !== false) {
@@ -220,8 +220,8 @@ class auth_plugin_simple2fa extends auth_plugin_base {
 
         return [
             [
-                'url' => new moodle_url('/auth/simple2fa/sso/login.php', ['wantsurl' => $wantsurl]),
-                'name' => get_string('loginwith', 'auth_simple2fa', $providername),
+                'url' => new moodle_url('/auth/lmslabs2fa/sso/login.php', ['wantsurl' => $wantsurl]),
+                'name' => get_string('loginwith', 'auth_lmslabs2fa', $providername),
                 'iconurl' => $iconurl,
             ],
         ];

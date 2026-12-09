@@ -17,8 +17,8 @@
 /**
  * 2FA login/setup page for site administrators.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -30,22 +30,22 @@ global $DB, $USER, $SESSION, $PAGE, $OUTPUT, $CFG;
 // BUG-2FA-1 FIX: Use role-aware check instead of admin-only hardcode.
 // Previously: if (!is_siteadmin($USER)) which silently bypassed 2FA for
 // teachers/students even when enforce_teachers/enforce_students were enabled.
-require_once($CFG->dirroot . '/auth/simple2fa/lib.php');
-if (!auth_simple2fa_user_requires_2fa($USER)) {
+require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
+if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
     redirect(new moodle_url('/my'));
 }
 
-$PAGE->set_url('/auth/simple2fa/login.php');
+$PAGE->set_url('/auth/lmslabs2fa/login.php');
 $PAGE->set_pagelayout('login');
 $PAGE->set_context(context_system::instance());
-$PAGE->set_title(get_string('twofactorauth', 'auth_simple2fa'));
+$PAGE->set_title(get_string('twofactorauth', 'auth_lmslabs2fa'));
 
 require_once(__DIR__ . '/classes/totp.php');
 
-use auth_simple2fa\totp;
+use auth_lmslabs2fa\totp;
 
 // Get or create 2FA record for this user.
-$record = $DB->get_record('auth_simple2fa', ['userid' => $USER->id]);
+$record = $DB->get_record('auth_lmslabs2fa', ['userid' => $USER->id]);
 
 if (!$record) {
     // Generate new secret.
@@ -56,7 +56,7 @@ if (!$record) {
         'confirmed' => 0,
         'timecreated' => time(),
     ];
-    $record->id = $DB->insert_record('auth_simple2fa', $record);
+    $record->id = $DB->insert_record('auth_lmslabs2fa', $record);
 } else {
     $secret = base64_decode($record->secret);
 }
@@ -74,8 +74,8 @@ if (optional_param('reset_2fa', false, PARAM_BOOL)) {
     $record->confirmed = 0;
     $record->failedattempts = 0;
     $record->lockuntil  = 0;
-    $DB->update_record('auth_simple2fa', $record);
-    redirect(new moodle_url('/auth/simple2fa/login.php'));
+    $DB->update_record('auth_lmslabs2fa', $record);
+    redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
 // Handle form submission.
@@ -94,12 +94,12 @@ if (optional_param('submit', false, PARAM_BOOL)) {
     // BUG-2FA-9 FIX: Brute force protection — check lockout before attempting verification.
     if ($lockuntil > $now) {
         $remaining = (int)ceil(($lockuntil - $now) / 60);
-        $error = get_string('totp_locked', 'auth_simple2fa', $remaining);
+        $error = get_string('totp_locked', 'auth_lmslabs2fa', $remaining);
 
         // BUG-2FA-8 FIX: Replay attack prevention — reject codes that have already been used
         // within the current ±1 timeslice window (codes remain mathematically valid for ~90 s).
     } else if (strlen($lastcode) === 6 && $code === $lastcode && $currenttimeslice <= $lastcodetime + 1) {
-        $error = get_string('totp_replay', 'auth_simple2fa');
+        $error = get_string('totp_replay', 'auth_lmslabs2fa');
     } else if (totp::verify($secret, $code)) {
         // Successful verification: mark confirmed, reset counters, record used code.
         $record->confirmed     = 1;
@@ -107,33 +107,33 @@ if (optional_param('submit', false, PARAM_BOOL)) {
         $record->lockuntil     = 0;
         $record->lastcode      = $code;
         $record->lastcodetime  = $currenttimeslice;
-        $DB->update_record('auth_simple2fa', $record);
+        $DB->update_record('auth_lmslabs2fa', $record);
 
         // Mark session as verified.
-        $SESSION->simple2fa_verified = true;
+        $SESSION->lmslabs2fa_verified = true;
 
         // Redirect to success/continue page.
-        redirect(new moodle_url('/auth/simple2fa/verify.php'));
+        redirect(new moodle_url('/auth/lmslabs2fa/verify.php'));
     } else {
         // Failed attempt: increment counter, lock after 10 consecutive failures.
         $failedattempts++;
         $record->failedattempts = $failedattempts;
         if ($failedattempts >= 10) {
             $record->lockuntil = $now + 900; // 15-minute lockout.
-            $DB->update_record('auth_simple2fa', $record);
-            $error = get_string('totp_locked', 'auth_simple2fa', 15);
+            $DB->update_record('auth_lmslabs2fa', $record);
+            $error = get_string('totp_locked', 'auth_lmslabs2fa', 15);
         } else {
-            $DB->update_record('auth_simple2fa', $record);
-            $error = get_string('invalidcode', 'auth_simple2fa');
+            $DB->update_record('auth_lmslabs2fa', $record);
+            $error = get_string('invalidcode', 'auth_lmslabs2fa');
         }
     }
 }
 
 echo $OUTPUT->header();
 
-echo html_writer::start_div('simple2fa-container', ['style' => 'max-width: 400px; margin: 40px auto; text-align: center;']);
+echo html_writer::start_div('lmslabs2fa-container', ['style' => 'max-width: 400px; margin: 40px auto; text-align: center;']);
 
-echo html_writer::tag('h2', get_string('twofactorauth', 'auth_simple2fa'));
+echo html_writer::tag('h2', get_string('twofactorauth', 'auth_lmslabs2fa'));
 
 // Show QR code if not yet confirmed.
 if (!$record->confirmed) {
@@ -148,14 +148,14 @@ if (!$record->confirmed) {
     // Only promise a QR code if one is actually about to be drawn.
     echo html_writer::tag(
         'p',
-        get_string($qrdatauri ? 'scanqrcode' : 'setupnoqr', 'auth_simple2fa'),
+        get_string($qrdatauri ? 'scanqrcode' : 'setupnoqr', 'auth_lmslabs2fa'),
         ['style' => 'margin: 20px 0;']
     );
 
     if ($qrdatauri) {
         echo html_writer::empty_tag('img', [
             'src'   => $qrdatauri,
-            'alt'   => get_string('qrcode_alt', 'auth_simple2fa'),
+            'alt'   => get_string('qrcode_alt', 'auth_lmslabs2fa'),
             'width' => 240,
             'height' => 240,
             'style' => 'margin: 20px auto; display: block; border: 1px solid #ddd; padding: 10px; ' .
@@ -168,20 +168,20 @@ if (!$record->confirmed) {
         'div',
         html_writer::link(
             $otpauthurl,
-            get_string('totp_open_app', 'auth_simple2fa'),
+            get_string('totp_open_app', 'auth_lmslabs2fa'),
             ['class' => 'btn btn-info', 'style' => 'margin: 10px 0;']
         ),
         ['style' => 'text-align: center; margin: 10px 0;']
     );
     echo html_writer::tag(
         'p',
-        get_string('totp_open_app_hint', 'auth_simple2fa'),
+        get_string('totp_open_app_hint', 'auth_lmslabs2fa'),
         ['style' => 'color: #888; font-size: 12px; margin: 5px 0;']
     );
 
     echo html_writer::tag(
         'p',
-        html_writer::tag('strong', get_string('manualentrycode', 'auth_simple2fa') . ': ') .
+        html_writer::tag('strong', get_string('manualentrycode', 'auth_lmslabs2fa') . ': ') .
         html_writer::tag('code', $secret, ['style' => 'font-size: 14px; letter-spacing: 2px;']),
         ['style' => 'margin: 10px 0; font-size: 12px; color: #666;']
     );
@@ -196,7 +196,7 @@ if ($error) {
 echo html_writer::start_tag('form', ['method' => 'post', 'style' => 'margin-top: 20px;']);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 
-echo html_writer::tag('p', get_string('entercode', 'auth_simple2fa'), ['style' => 'margin-bottom: 10px;']);
+echo html_writer::tag('p', get_string('entercode', 'auth_lmslabs2fa'), ['style' => 'margin-bottom: 10px;']);
 
 echo html_writer::empty_tag('input', [
     'type' => 'text',
@@ -216,7 +216,7 @@ echo html_writer::empty_tag('br');
 echo html_writer::empty_tag('input', [
     'type' => 'submit',
     'name' => 'submit',
-    'value' => get_string('verify', 'auth_simple2fa'),
+    'value' => get_string('verify', 'auth_lmslabs2fa'),
     'class' => 'btn btn-primary',
     'style' => 'padding: 10px 30px;',
 ]);
@@ -230,7 +230,7 @@ if ($record->confirmed) {
         ' #e5e7eb; text-align: center;']);
     echo html_writer::tag(
         'p',
-        get_string('lost_authenticator_hint', 'auth_simple2fa'),
+        get_string('lost_authenticator_hint', 'auth_lmslabs2fa'),
         ['style' => 'font-size: 12px; color: #9ca3af; margin: 0 0 8px;']
     );
     echo html_writer::start_tag('form', ['method' => 'post']);
@@ -238,12 +238,12 @@ if ($record->confirmed) {
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'reset_2fa', 'value' => '1']);
     echo html_writer::tag(
         'button',
-        get_string('reset_authenticator', 'auth_simple2fa'),
+        get_string('reset_authenticator', 'auth_lmslabs2fa'),
         [
             'type'    => 'submit',
             'class'   => 'btn btn-sm btn-link',
             'style'   => 'color: #9ca3af; font-size: 12px; padding: 0; border: none; background: none; cursor: pointer;',
-            'onclick' => 'return confirm(' . json_encode(get_string('reset_authenticator_confirm', 'auth_simple2fa')) . ');',
+            'onclick' => 'return confirm(' . json_encode(get_string('reset_authenticator_confirm', 'auth_lmslabs2fa')) . ');',
         ]
     );
     echo html_writer::end_tag('form');

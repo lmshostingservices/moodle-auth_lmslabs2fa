@@ -34,8 +34,8 @@
  *
  * Handles the OAuth2/OIDC callback from the identity provider.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -50,15 +50,15 @@ $code = required_param('code', PARAM_TEXT);
 $state = required_param('state', PARAM_TEXT);
 
 // Verify state to prevent CSRF attacks.
-if (empty($SESSION->simple2fa_oauth_state) || $state !== $SESSION->simple2fa_oauth_state) {
-    throw new moodle_exception('invalidoauthstate', 'auth_simple2fa');
+if (empty($SESSION->lmslabs2fa_oauth_state) || $state !== $SESSION->lmslabs2fa_oauth_state) {
+    throw new moodle_exception('invalidoauthstate', 'auth_lmslabs2fa');
 }
 
 // Clear the state.
-unset($SESSION->simple2fa_oauth_state);
+unset($SESSION->lmslabs2fa_oauth_state);
 
 // Exchange code for tokens.
-$client = new simple2fa_sso_client();
+$client = new lmslabs2fa_sso_client();
 $token = $client->exchange($code);
 
 if (empty($token['access_token'])) {
@@ -78,7 +78,7 @@ $email = core_text::strtolower($userinfo['email']);
 $existing = $DB->get_record('user', ['email' => $email, 'deleted' => 0]);
 
 // BUG-SSO-3 FIX: Track whether this is a first-time SSO provisioning.
-// auth_simple2fa_user_sso_allowed() checks role assignments; a newly
+// auth_lmslabs2fa_user_sso_allowed() checks role assignments; a newly
 // created user has none yet and would always be denied. The role-access
 // settings restrict which EXISTING Moodle users may use SSO — they are
 // not intended to block provisioning of brand-new accounts.
@@ -91,7 +91,7 @@ if (!$user) {
     $user->email = $email;
     $user->firstname = $userinfo['given_name'] ?? $userinfo['name'] ?? 'SSO';
     $user->lastname = $userinfo['family_name'] ?? 'User';
-    $user->auth = 'simple2fa';
+    $user->auth = 'lmslabs2fa';
     $user->confirmed = 1;
     $user->mnethostid = $CFG->mnet_localhost_id;
     $DB->update_record('user', $user);
@@ -105,17 +105,17 @@ if (!$user) {
 // check failed we called require_logout() — meaning the user was briefly
 // fully authenticated, which is incorrect security behaviour.
 // BUG-SSO-3 FIX (continued): Skip role check for newly provisioned users.
-require_once($CFG->dirroot . '/auth/simple2fa/lib.php');
-if (!$isnewuser && !auth_simple2fa_user_sso_allowed($user)) {
-    throw new moodle_exception('sso_role_denied', 'auth_simple2fa');
+require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
+if (!$isnewuser && !auth_lmslabs2fa_user_sso_allowed($user)) {
+    throw new moodle_exception('sso_role_denied', 'auth_lmslabs2fa');
 }
 
 // All checks passed — complete the login.
 complete_user_login($user);
 
 // If this user's role requires 2FA, send them to the verification page.
-if (auth_simple2fa_user_requires_2fa($user)) {
-    redirect(new moodle_url('/auth/simple2fa/login.php'));
+if (auth_lmslabs2fa_user_requires_2fa($user)) {
+    redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
 // Redirect to dashboard.

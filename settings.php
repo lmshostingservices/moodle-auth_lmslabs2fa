@@ -15,10 +15,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Settings for auth_simple2fa.
+ * Settings for auth_lmslabs2fa.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -28,9 +28,9 @@ if ($hassiteconfig) {
     // Moodle loads plugin settings while building the wider administration tree.
     // Keep the network-backed unlock check on this plugin's own settings page.
     $currentsection = optional_param('section', '', PARAM_ALPHAEXT);
-    if ($currentsection === 'authsettingsimple2fa' && class_exists('\auth_simple2fa\\unlock_verifier')) {
-        if (!\auth_simple2fa\unlock_verifier::is_unlocked()) {
-            \core\notification::warning(get_string('unlock_required', 'auth_simple2fa'));
+    if ($currentsection === 'authsettinglmslabs2fa' && class_exists('\auth_lmslabs2fa\\unlock_verifier')) {
+        if (!\auth_lmslabs2fa\unlock_verifier::is_unlocked()) {
+            \core\notification::warning(get_string('unlock_required', 'auth_lmslabs2fa'));
         }
     }
 
@@ -46,7 +46,7 @@ if ($hassiteconfig) {
         '<div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 6px;">' .
         '<p style="margin: 0 0 10px 0; font-size: 14px;"><strong>How it works:</strong></p>' .
         '<ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8;">' .
-        '<li>Enable Simple 2FA in <em>Authentication → Manage authentication</em> (click the eye icon)</li>' .
+        '<li>Enable LMS Labs Two-Factor Login in <em>Authentication → Manage authentication</em> (click the eye icon)</li>' .
         '<li>When an admin next logs in, they\'ll see a QR code to scan with their authenticator app</li>' .
         '<li>They can also manually enter the secret code if QR scanning isn\'t available</li>' .
         '<li>After verifying the 6-digit code, 2FA is active for that admin account</li>' .
@@ -56,7 +56,7 @@ if ($hassiteconfig) {
         '</div>';
 
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/quickstart',
+        'auth_lmslabs2fa/quickstart',
         '',
         $quickstarthtml
     ));
@@ -66,36 +66,36 @@ if ($hassiteconfig) {
 
     // API Credentials heading.
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/apicredentials',
-        get_string('apicredentials', 'auth_simple2fa'),
-        get_string('apicredentials_desc', 'auth_simple2fa')
+        'auth_lmslabs2fa/apicredentials',
+        get_string('apicredentials', 'auth_lmslabs2fa'),
+        get_string('apicredentials_desc', 'auth_lmslabs2fa')
     ));
 
     // Site ID (fallback if Central Config not installed).
     $siteidsetting = new admin_setting_configtext(
-        'auth_simple2fa/siteid',
-        get_string('siteid', 'auth_simple2fa'),
-        get_string('siteid_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string(
+        'auth_lmslabs2fa/siteid',
+        get_string('siteid', 'auth_lmslabs2fa'),
+        get_string('siteid_desc', 'auth_lmslabs2fa') . ($centralconfiginstalled ? ' ' . get_string(
             'centralconfig_fallback',
-            'auth_simple2fa'
+            'auth_lmslabs2fa'
         ) : ''),
         '',
         PARAM_TEXT
     );
-    $siteidsetting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
+    $siteidsetting->set_updatedcallback('\\auth_lmslabs2fa\\unlock_verifier::clear_cache');
     $settings->add($siteidsetting);
 
     // API Key (fallback if Central Config not installed).
     $apikeysetting = new admin_setting_configpasswordunmask(
-        'auth_simple2fa/apikey',
-        get_string('apikey', 'auth_simple2fa'),
-        get_string('apikey_desc', 'auth_simple2fa') . ($centralconfiginstalled ? ' ' . get_string(
+        'auth_lmslabs2fa/apikey',
+        get_string('apikey', 'auth_lmslabs2fa'),
+        get_string('apikey_desc', 'auth_lmslabs2fa') . ($centralconfiginstalled ? ' ' . get_string(
             'centralconfig_fallback',
-            'auth_simple2fa'
+            'auth_lmslabs2fa'
         ) : ''),
         ''
     );
-    $apikeysetting->set_updatedcallback('\\auth_simple2fa\\unlock_verifier::clear_cache');
+    $apikeysetting->set_updatedcallback('\\auth_lmslabs2fa\\unlock_verifier::clear_cache');
     $settings->add($apikeysetting);
 
     // SSO / OAuth2 Configuration
@@ -103,126 +103,126 @@ if ($hassiteconfig) {
     // discoverable. Previously these fields appeared without any heading,
     // making the SSO feature invisible to administrators reviewing settings.
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/heading_sso_config',
-        get_string('heading_sso_config', 'auth_simple2fa'),
-        get_string('heading_sso_config_desc', 'auth_simple2fa')
+        'auth_lmslabs2fa/heading_sso_config',
+        get_string('heading_sso_config', 'auth_lmslabs2fa'),
+        get_string('heading_sso_config_desc', 'auth_lmslabs2fa')
     ));
 
     // SSO Enable/Disable.
     $settings->add(new admin_setting_configcheckbox(
-        'auth_simple2fa/enablesso',
-        get_string('enablesso', 'auth_simple2fa'),
-        get_string('enablesso_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/enablesso',
+        get_string('enablesso', 'auth_lmslabs2fa'),
+        get_string('enablesso_desc', 'auth_lmslabs2fa'),
         0
     ));
 
     // OAuth2 Client ID.
     $settings->add(new admin_setting_configtext(
-        'auth_simple2fa/clientid',
-        get_string('clientid', 'auth_simple2fa'),
-        get_string('clientid_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/clientid',
+        get_string('clientid', 'auth_lmslabs2fa'),
+        get_string('clientid_desc', 'auth_lmslabs2fa'),
         ''
     ));
 
     // OAuth2 Client Secret.
     $settings->add(new admin_setting_configpasswordunmask(
-        'auth_simple2fa/clientsecret',
-        get_string('clientsecret', 'auth_simple2fa'),
-        get_string('clientsecret_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/clientsecret',
+        get_string('clientsecret', 'auth_lmslabs2fa'),
+        get_string('clientsecret_desc', 'auth_lmslabs2fa'),
         ''
     ));
 
     // Authorization URL.
     $settings->add(new admin_setting_configtext(
-        'auth_simple2fa/authurl',
-        get_string('authurl', 'auth_simple2fa'),
-        get_string('authurl_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/authurl',
+        get_string('authurl', 'auth_lmslabs2fa'),
+        get_string('authurl_desc', 'auth_lmslabs2fa'),
         ''
     ));
 
     // Token URL.
     $settings->add(new admin_setting_configtext(
-        'auth_simple2fa/tokenurl',
-        get_string('tokenurl', 'auth_simple2fa'),
-        get_string('tokenurl_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/tokenurl',
+        get_string('tokenurl', 'auth_lmslabs2fa'),
+        get_string('tokenurl_desc', 'auth_lmslabs2fa'),
         ''
     ));
 
     // User Info URL.
     $settings->add(new admin_setting_configtext(
-        'auth_simple2fa/userinfourl',
-        get_string('userinfourl', 'auth_simple2fa'),
-        get_string('userinfourl_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/userinfourl',
+        get_string('userinfourl', 'auth_lmslabs2fa'),
+        get_string('userinfourl_desc', 'auth_lmslabs2fa'),
         ''
     ));
 
     // Web service bypass.
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/heading_webservice',
-        get_string('heading_webservice', 'auth_simple2fa'),
+        'auth_lmslabs2fa/heading_webservice',
+        get_string('heading_webservice', 'auth_lmslabs2fa'),
         ''
     ));
     $settings->add(new admin_setting_configcheckbox(
-        'auth_simple2fa/bypass_webservice',
-        get_string('bypass_webservice', 'auth_simple2fa'),
-        get_string('bypass_webservice_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/bypass_webservice',
+        get_string('bypass_webservice', 'auth_lmslabs2fa'),
+        get_string('bypass_webservice_desc', 'auth_lmslabs2fa'),
         0
     ));
 
     // 2FA Role Enforcement
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/heading_2fa_roles',
-        get_string('heading_2fa_roles', 'auth_simple2fa'),
-        get_string('heading_2fa_roles_desc', 'auth_simple2fa')
+        'auth_lmslabs2fa/heading_2fa_roles',
+        get_string('heading_2fa_roles', 'auth_lmslabs2fa'),
+        get_string('heading_2fa_roles_desc', 'auth_lmslabs2fa')
     ));
     // Site Administrators are special in Moodle: managed via is_siteadmin(), not a role assignment.
     $settings->add(new admin_setting_configcheckbox(
-        'auth_simple2fa/enforce_admins',
-        get_string('enforce_admins', 'auth_simple2fa'),
-        get_string('enforce_admins_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/enforce_admins',
+        get_string('enforce_admins', 'auth_lmslabs2fa'),
+        get_string('enforce_admins_desc', 'auth_lmslabs2fa'),
         1
     ));
     // Dynamic: one checkbox per Moodle role — covers ALL roles defined on this site.
     // Wrapped in try/catch so a DB or context issue never breaks the settings page.
     $rolenames2fa = [];
-    if ($currentsection === 'authsettingsimple2fa') {
+    if ($currentsection === 'authsettinglmslabs2fa') {
         try {
             $allroles2fa   = get_all_roles();
             $systemcontext = context_system::instance();
             $rolenames2fa  = role_fix_names($allroles2fa, $systemcontext, ROLENAME_BOTH);
         } catch (\Throwable $e) {
             // Role list unavailable — dynamic checkboxes will be skipped this load.
-            debugging('auth_simple2fa: could not load roles for settings page: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            debugging('auth_lmslabs2fa: could not load roles for settings page: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
     foreach ($rolenames2fa as $role) {
         $settings->add(new admin_setting_configcheckbox(
-            'auth_simple2fa/enforce_role_' . $role->shortname,
+            'auth_lmslabs2fa/enforce_role_' . $role->shortname,
             $role->localname,
-            get_string('enforce_role_desc', 'auth_simple2fa', $role->localname),
+            get_string('enforce_role_desc', 'auth_lmslabs2fa', $role->localname),
             0
         ));
     }
 
     // SSO Role Access.
     $settings->add(new admin_setting_heading(
-        'auth_simple2fa/heading_sso_roles',
-        get_string('heading_sso_roles', 'auth_simple2fa'),
-        get_string('heading_sso_roles_desc', 'auth_simple2fa')
+        'auth_lmslabs2fa/heading_sso_roles',
+        get_string('heading_sso_roles', 'auth_lmslabs2fa'),
+        get_string('heading_sso_roles_desc', 'auth_lmslabs2fa')
     ));
     // Site Administrators.
     $settings->add(new admin_setting_configcheckbox(
-        'auth_simple2fa/sso_allow_admins',
-        get_string('sso_allow_admins', 'auth_simple2fa'),
-        get_string('sso_allow_admins_desc', 'auth_simple2fa'),
+        'auth_lmslabs2fa/sso_allow_admins',
+        get_string('sso_allow_admins', 'auth_lmslabs2fa'),
+        get_string('sso_allow_admins_desc', 'auth_lmslabs2fa'),
         1
     ));
     // Dynamic: one checkbox per Moodle role (reuse $rolenames2fa fetched above).
     foreach ($rolenames2fa as $role) {
         $settings->add(new admin_setting_configcheckbox(
-            'auth_simple2fa/sso_allow_role_' . $role->shortname,
+            'auth_lmslabs2fa/sso_allow_role_' . $role->shortname,
             $role->localname,
-            get_string('sso_allow_role_desc', 'auth_simple2fa', $role->localname),
+            get_string('sso_allow_role_desc', 'auth_lmslabs2fa', $role->localname),
             0
         ));
     }

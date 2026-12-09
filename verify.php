@@ -17,8 +17,8 @@
 /**
  * 2FA verification success page.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -28,28 +28,28 @@ require_login();
 global $SESSION, $PAGE, $OUTPUT;
 
 // If not verified, redirect back to login.
-if (empty($SESSION->simple2fa_verified)) {
-    redirect(new moodle_url('/auth/simple2fa/login.php'));
+if (empty($SESSION->lmslabs2fa_verified)) {
+    redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
 // BUG-2FA-10 FIX: Retrieve and clear the wantsurl stored before the 2FA redirect.
 // Falls back to /my if no wantsurl was stored.
-$wantsurl = !empty($SESSION->simple2fa_wantsurl) ? $SESSION->simple2fa_wantsurl : null;
-unset($SESSION->simple2fa_wantsurl);
+$wantsurl = !empty($SESSION->lmslabs2fa_wantsurl) ? $SESSION->lmslabs2fa_wantsurl : null;
+unset($SESSION->lmslabs2fa_wantsurl);
 
-$PAGE->set_url('/auth/simple2fa/verify.php');
+$PAGE->set_url('/auth/lmslabs2fa/verify.php');
 $PAGE->set_pagelayout('login');
 $PAGE->set_context(context_system::instance());
-$PAGE->set_title(get_string('twofactorauth', 'auth_simple2fa'));
+$PAGE->set_title(get_string('twofactorauth', 'auth_lmslabs2fa'));
 
 echo $OUTPUT->header();
 
-echo html_writer::start_div('simple2fa-success', ['style' => 'max-width: 400px; margin: 60px auto; text-align: center;']);
+echo html_writer::start_div('lmslabs2fa-success', ['style' => 'max-width: 400px; margin: 60px auto; text-align: center;']);
 
 // Success icon.
 echo html_writer::tag('div', '✓', ['style' => 'font-size: 60px; color: #28a745; margin-bottom: 20px;']);
 
-echo html_writer::tag('h2', get_string('twofacomplete', 'auth_simple2fa'));
+echo html_writer::tag('h2', get_string('twofacomplete', 'auth_lmslabs2fa'));
 
 echo html_writer::tag(
     'p',
@@ -59,7 +59,7 @@ echo html_writer::tag(
 
 echo html_writer::link(
     $wantsurl ?: new moodle_url('/my'),
-    get_string('continue', 'auth_simple2fa'),
+    get_string('continue', 'auth_lmslabs2fa'),
     ['class' => 'btn btn-primary', 'style' => 'padding: 10px 30px;']
 );
 

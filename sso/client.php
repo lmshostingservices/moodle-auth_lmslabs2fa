@@ -15,10 +15,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * SSO OAuth2/OIDC client for Simple 2FA.
+ * SSO OAuth2/OIDC client for LMS Labs Two-Factor Login.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -30,7 +30,7 @@ require_once($CFG->libdir . '/filelib.php');
 /**
  * Simple OAuth2/OIDC client for SSO authentication.
  */
-class simple2fa_sso_client {
+class lmslabs2fa_sso_client {
     /**
      * Exchange authorization code for access token.
      *
@@ -43,12 +43,12 @@ class simple2fa_sso_client {
         $params = [
             'grant_type' => 'authorization_code',
             'code' => $code,
-            'redirect_uri' => (new moodle_url('/auth/simple2fa/sso/callback.php'))->out(false),
-            'client_id' => get_config('auth_simple2fa', 'clientid'),
-            'client_secret' => get_config('auth_simple2fa', 'clientsecret'),
+            'redirect_uri' => (new moodle_url('/auth/lmslabs2fa/sso/callback.php'))->out(false),
+            'client_id' => get_config('auth_lmslabs2fa', 'clientid'),
+            'client_secret' => get_config('auth_lmslabs2fa', 'clientsecret'),
         ];
 
-        $tokenurl = get_config('auth_simple2fa', 'tokenurl');
+        $tokenurl = get_config('auth_lmslabs2fa', 'tokenurl');
         $response = $curl->post($tokenurl, $params);
 
         return json_decode($response, true) ?: [];
@@ -64,7 +64,7 @@ class simple2fa_sso_client {
         $curl = new curl();
         $curl->setHeader(['Authorization: Bearer ' . $token]);
 
-        $userinfourl = get_config('auth_simple2fa', 'userinfourl');
+        $userinfourl = get_config('auth_lmslabs2fa', 'userinfourl');
         $response = $curl->get($userinfourl);
 
         return json_decode($response, true) ?: [];

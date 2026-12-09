@@ -15,10 +15,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Library functions for auth_simple2fa.
+ * Library functions for auth_lmslabs2fa.
  *
- * @package   auth_simple2fa
- * @copyright 2025 AI Grader
+ * @package   auth_lmslabs2fa
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -31,8 +31,8 @@
  *
  * @return bool
  */
-function auth_simple2fa_bypass_webservice_request(): bool {
-    if (!get_config('auth_simple2fa', 'bypass_webservice')) {
+function auth_lmslabs2fa_bypass_webservice_request(): bool {
+    if (!get_config('auth_lmslabs2fa', 'bypass_webservice')) {
         return false;
     }
 
@@ -47,7 +47,7 @@ function auth_simple2fa_bypass_webservice_request(): bool {
  * @param array $roleshortnames Array of role shortname strings (e.g. ['editingteacher', 'teacher']).
  * @return bool
  */
-function auth_simple2fa_user_has_role(int $userid, array $roleshortnames): bool {
+function auth_lmslabs2fa_user_has_role(int $userid, array $roleshortnames): bool {
     global $DB;
     if (empty($roleshortnames)) {
         return false;
@@ -79,8 +79,8 @@ function auth_simple2fa_user_has_role(int $userid, array $roleshortnames): bool 
  * @param object $user  A Moodle user object (must have ->id).
  * @return bool
  */
-function auth_simple2fa_user_requires_2fa($user): bool {
-    $config = get_config('auth_simple2fa');
+function auth_lmslabs2fa_user_requires_2fa($user): bool {
+    $config = get_config('auth_lmslabs2fa');
 
     // Site administrators (is_siteadmin — not a Moodle role assignment).
     // Default is 1 (enabled) — preserves the original "admins-only" behaviour.
@@ -99,18 +99,18 @@ function auth_simple2fa_user_requires_2fa($user): bool {
             $enabledshortnames[] = $role->shortname;
         }
     }
-    if (!empty($enabledshortnames) && auth_simple2fa_user_has_role($user->id, $enabledshortnames)) {
+    if (!empty($enabledshortnames) && auth_lmslabs2fa_user_has_role($user->id, $enabledshortnames)) {
         return true;
     }
 
     // Backward compatibility: honour legacy enforce_teachers / enforce_students
     // so sites upgrading from v1.3.x are not left without enforcement.
     $enforceteachers = isset($config->enforce_teachers) ? (int)$config->enforce_teachers : 0;
-    if ($enforceteachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
+    if ($enforceteachers && auth_lmslabs2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
         return true;
     }
     $enforcestudents = isset($config->enforce_students) ? (int)$config->enforce_students : 0;
-    if ($enforcestudents && auth_simple2fa_user_has_role($user->id, ['student'])) {
+    if ($enforcestudents && auth_lmslabs2fa_user_has_role($user->id, ['student'])) {
         return true;
     }
 
@@ -130,8 +130,8 @@ function auth_simple2fa_user_requires_2fa($user): bool {
  * @param object $user  A Moodle user object (must have ->id).
  * @return bool
  */
-function auth_simple2fa_user_sso_allowed($user): bool {
-    $config = get_config('auth_simple2fa');
+function auth_lmslabs2fa_user_sso_allowed($user): bool {
+    $config = get_config('auth_lmslabs2fa');
 
     // Site administrators (is_siteadmin — not a Moodle role assignment).
     $allowadmins = isset($config->sso_allow_admins) ? (int)$config->sso_allow_admins : 1;
@@ -149,18 +149,18 @@ function auth_simple2fa_user_sso_allowed($user): bool {
             $allowedshortnames[] = $role->shortname;
         }
     }
-    if (!empty($allowedshortnames) && auth_simple2fa_user_has_role($user->id, $allowedshortnames)) {
+    if (!empty($allowedshortnames) && auth_lmslabs2fa_user_has_role($user->id, $allowedshortnames)) {
         return true;
     }
 
     // Backward compatibility: honour legacy sso_allow_teachers / sso_allow_students
     // so sites upgrading from v1.3.x keep their existing access rules.
     $allowteachers = isset($config->sso_allow_teachers) ? (int)$config->sso_allow_teachers : 1;
-    if ($allowteachers && auth_simple2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
+    if ($allowteachers && auth_lmslabs2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
         return true;
     }
     $allowstudents = isset($config->sso_allow_students) ? (int)$config->sso_allow_students : 1;
-    if ($allowstudents && auth_simple2fa_user_has_role($user->id, ['student'])) {
+    if ($allowstudents && auth_lmslabs2fa_user_has_role($user->id, ['student'])) {
         return true;
     }
 
@@ -172,7 +172,7 @@ function auth_simple2fa_user_sso_allowed($user): bool {
  * Called after require_login() on every page load.
  * Enforces 2FA for users whose role has 2FA enabled in the plugin settings.
  */
-function auth_simple2fa_after_require_login() {
+function auth_lmslabs2fa_after_require_login() {
     global $USER, $SESSION;
 
     // Not logged in or guest — nothing to do.
@@ -181,18 +181,18 @@ function auth_simple2fa_after_require_login() {
     }
 
     // Check role-based enforcement settings.
-    if (!auth_simple2fa_user_requires_2fa($USER)) {
+    if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
         return;
     }
 
     // Token-authenticated web-service calls must return the service response,
     // not an interactive 2FA redirect. Moodle still rejects invalid tokens.
-    if (auth_simple2fa_bypass_webservice_request()) {
+    if (auth_lmslabs2fa_bypass_webservice_request()) {
         return;
     }
 
     // Already verified this session.
-    if (!empty($SESSION->simple2fa_verified)) {
+    if (!empty($SESSION->lmslabs2fa_verified)) {
         return;
     }
 
@@ -200,7 +200,7 @@ function auth_simple2fa_after_require_login() {
     $scriptname = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
 
     // Don't redirect if already on 2FA pages (prevent redirect loop).
-    if (strpos($scriptname, '/auth/simple2fa/') !== false) {
+    if (strpos($scriptname, '/auth/lmslabs2fa/') !== false) {
         return;
     }
 
@@ -226,10 +226,10 @@ function auth_simple2fa_after_require_login() {
 
     // BUG-2FA-10 FIX: Preserve the page the user was trying to reach so we can
     // redirect them back there after 2FA is complete, instead of always landing on /my.
-    $SESSION->simple2fa_wantsurl = qualified_me();
+    $SESSION->lmslabs2fa_wantsurl = qualified_me();
 
     // Redirect to 2FA verification.
-    redirect(new moodle_url('/auth/simple2fa/login.php'));
+    redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
 /**
@@ -237,6 +237,6 @@ function auth_simple2fa_after_require_login() {
  *
  * @param global_navigation $navigation
  */
-function auth_simple2fa_extend_navigation(global_navigation $navigation) {
+function auth_lmslabs2fa_extend_navigation(global_navigation $navigation) {
     // Navigation extensions if needed.
 }

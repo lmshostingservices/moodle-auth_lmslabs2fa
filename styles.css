@@ -1,0 +1,80 @@
+.auth-lmslabs2fa-box {
+    max-width: 420px;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.auth-lmslabs2fa-qr {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 16px auto;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #dee2e6;
+}
+
+.auth-lmslabs2fa-hint {
+    color: #6a737b;
+    font-size: 0.875rem;
+}
+
+.auth-lmslabs2fa-secret {
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    word-break: break-all;
+}
+
+.auth-lmslabs2fa-form {
+    margin-top: 20px;
+}
+
+.auth-lmslabs2fa-code {
+    width: 170px;
+    margin: 10px auto 16px;
+    font-size: 1.5rem;
+    text-align: center;
+    letter-spacing: 5px;
+}
+
+.auth-lmslabs2fa-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.auth-lmslabs2fa-tick {
+    margin-bottom: 16px;
+    color: #198754;
+    font-size: 3.5rem;
+}
+
+.auth-lmslabs2fa-status {
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.auth-lmslabs2fa-status ul {
+    margin-bottom: 0;
+}
+
+.auth-lmslabs2fa-badge-on {
+    color: #146c43;
+    font-weight: bold;
+}
+
+.auth-lmslabs2fa-badge-off {
+    color: #b02a37;
+    font-weight: bold;
+}
+
+.auth-lmslabs2fa-card-title {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+
+.auth-lmslabs2fa-actions .btn {
+    margin-right: 8px;
+}

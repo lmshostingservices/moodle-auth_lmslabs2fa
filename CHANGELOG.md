@@ -1,3 +1,19 @@
+## [v2.1.0] - 2026-12-18
+
+Security release following the Moodle Marketplace review. Upgrade as soon as you can; nothing needs to be set up again.
+
+### Security
+- The authenticator can no longer be replaced with only the password. Before, anyone who knew a user's password could ask the 2FA page for a new QR code and register their own app. Now a new app can only be set up after entering a correct code from the current one (the new "Set up a new authenticator app" link after verifying), or by a site administrator: Site administration > Plugins > Authentication > "Two-factor login: reset a user's authenticator", or `php auth/lmslabs2fa/cli/reset.php --username=<user>` on the server.
+- A session that has passed only the password can do nothing else until the code is entered. AJAX, web service and other requests are now refused instead of being let through. Token web services still work when "Bypass 2FA for web service token requests" is on.
+- Single sign-on only signs in an account when the identity provider says the email address is verified, exactly one active account has that address, the account is not suspended and its authentication method is enabled. New accounts are only created when the new "Create accounts on first SSO sign-in" setting is on and the site allows account creation (off by default; before, accounts were always created). If your provider does not send email_verified (some Microsoft Entra ID set-ups), see the new "Trust email addresses from this provider" setting.
+- Authenticator secrets are now encrypted with Moodle's encryption API (the key is in the site's data directory). Existing secrets are encrypted during the upgrade; nobody has to scan again.
+
+### Changed
+- Nothing is enforced until the plugin is enabled in Manage authentication. Before, installing it sent every administrator to the 2FA set-up page straight away.
+- One rule everywhere: 2FA for site administrators is free and needs no account; 2FA for other roles and single sign-on need the one-time LMS Labs unlock. The settings page now has a status box saying exactly what is active.
+- The plugin no longer spends LMS Labs credits by itself. A new Activation page (Site administration > Plugins > Authentication > "Two-factor login: activation") explains that a Moodle Marketplace purchase includes the unlock, and asks for confirmation of the price before any credits are spent. Sites that are already unlocked stay unlocked.
+- All text is translatable, the pages use templates and a stylesheet, and the plugin's classes are autoloaded.
+
 ## [v2.0.0] - 2026-12-09
 
 ### Changed

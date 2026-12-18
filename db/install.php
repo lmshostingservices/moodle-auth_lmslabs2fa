@@ -53,6 +53,8 @@ function xmldb_auth_lmslabs2fa_install() {
             }
         }
         $records->close();
+        // Copied secrets were stored base64 encoded: encrypt them.
+        \auth_lmslabs2fa\secret_store::encrypt_legacy_secrets();
     }
 
     // Users set to the old authentication method move to this one.

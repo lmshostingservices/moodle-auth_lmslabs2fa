@@ -17,8 +17,9 @@
 /**
  * Authentication plugin for LMS Labs Two-Factor Login and SSO.
  *
- * This plugin enforces two-factor authentication for site administrators only.
- * Regular users can log in normally without 2FA requirements.
+ * Adds a second factor (authenticator app codes) after the user's normal sign-in,
+ * for site administrators and, once unlocked, any roles the administrator chooses.
+ * Optionally adds single sign-on with an OAuth2 / OpenID Connect provider.
  *
  * @package   auth_lmslabs2fa
  * @copyright 2025 LMS Labs
@@ -62,65 +63,14 @@ class auth_plugin_lmslabs2fa extends auth_plugin_base {
     }
 
     /**
-     * Hook called after login - enforces 2FA for admins.
+     * Login page hook: a signed-in user who still owes the second factor goes to the 2FA page.
+     *
+     * Uses the same rule as the after_require_login callback (auth_lmslabs2fa_enforce()).
      */
     public function loginpage_hook() {
-        global $USER, $SESSION, $CFG;
-
-        // Not logged in or guest - nothing to do.
-        if (!isloggedin() || isguestuser()) {
-            return;
-        }
-
-        // Check if plugin is unlocked - if not, 2FA is disabled.
-        if (class_exists('\auth_lmslabs2fa\\unlock_verifier')) {
-            if (!\auth_lmslabs2fa\unlock_verifier::is_unlocked()) {
-                return; // Plugin not unlocked - skip 2FA.
-            }
-        }
-
-        // BUG-2FA-2 FIX: Use role-aware check instead of admin-only hardcode.
-        // Previously: if (!is_siteadmin($USER)) which ignored enforce_teachers
-        // and enforce_students settings, making those settings non-functional.
+        global $CFG;
         require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
-        if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
-            return;
-        }
-
-        // Already verified this session.
-        if (!empty($SESSION->lmslabs2fa_verified)) {
-            return;
-        }
-
-        // Keep both enforcement hooks on the same strict web-service rule.
-        if (auth_lmslabs2fa_bypass_webservice_request()) {
-            return;
-        }
-
-        // Redirect to 2FA verification.
-        redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
-    }
-
-    /**
-     * Post-authentication hook - enforce 2FA for admins.
-     *
-     * @param object $user The user object
-     * @param string $username Username
-     * @param string $password Password
-     * @return bool
-     */
-    public function user_authenticated_hook(&$user, $username, $password) {
-        global $SESSION;
-
-        // Only site admins require 2FA.
-        if (!is_siteadmin($user->id)) {
-            return true;
-        }
-
-        // Mark that 2FA verification is needed.
-        $SESSION->lmslabs2fa_pending = true;
-
-        return true;
+        auth_lmslabs2fa_enforce();
     }
 
     /**
@@ -189,8 +139,8 @@ class auth_plugin_lmslabs2fa extends auth_plugin_base {
     public function loginpage_idp_list($wantsurl) {
         global $CFG;
 
-        // Check if SSO is enabled.
-        if (!get_config('auth_lmslabs2fa', 'enablesso')) {
+        // Single sign-on is part of the LMS Labs unlock.
+        if (!get_config('auth_lmslabs2fa', 'enablesso') || !\auth_lmslabs2fa\unlock_verifier::can_use()) {
             return [];
         }
 
@@ -203,7 +153,7 @@ class auth_plugin_lmslabs2fa extends auth_plugin_base {
         }
 
         // Determine provider name from auth URL.
-        $providername = 'SSO Login';
+        $providername = get_string('ssoprovider_default', 'auth_lmslabs2fa');
         $iconurl = null;
 
         if (strpos($authurl, 'google') !== false || strpos($authurl, 'googleapis') !== false) {
@@ -220,7 +170,7 @@ class auth_plugin_lmslabs2fa extends auth_plugin_base {
 
         return [
             [
-                'url' => new moodle_url('/auth/lmslabs2fa/sso/login.php', ['wantsurl' => $wantsurl]),
+                'url' => new moodle_url('/auth/lmslabs2fa/sso/login.php', ['wantsurl' => (string)$wantsurl]),
                 'name' => get_string('loginwith', 'auth_lmslabs2fa', $providername),
                 'iconurl' => $iconurl,
             ],

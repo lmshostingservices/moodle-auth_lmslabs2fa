@@ -29,5 +29,16 @@
  * @return bool
  */
 function xmldb_auth_lmslabs2fa_upgrade($oldversion) {
+    if ($oldversion < 2026121801) {
+        // Authenticator secrets were only base64 encoded: encrypt them with \core\encryption.
+        \auth_lmslabs2fa\secret_store::encrypt_legacy_secrets();
+
+        // Activation is now confirmed by an administrator and remembered; the old cached
+        // check (and its automatic credit spend) is gone.
+        unset_config('unlockstate', 'auth_lmslabs2fa');
+
+        upgrade_plugin_savepoint(true, 2026121801, 'auth', 'lmslabs2fa');
+    }
+
     return true;
 }

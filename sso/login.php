@@ -41,31 +41,39 @@
 
 // phpcs:ignore moodle.Files.RequireLogin.Missing -- SSO endpoint: the user is not signed in yet.
 require_once(__DIR__ . '/../../../config.php');
+require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
+
+use auth_lmslabs2fa\sso_client;
+use auth_lmslabs2fa\unlock_verifier;
 
 global $SESSION;
 
-// Check if SSO is enabled.
-if (!get_config('auth_lmslabs2fa', 'enablesso')) {
+$PAGE->set_url('/auth/lmslabs2fa/sso/login.php');
+$PAGE->set_context(context_system::instance());
+
+if (!auth_lmslabs2fa_is_enabled() || !get_config('auth_lmslabs2fa', 'enablesso') || !unlock_verifier::can_use()) {
     throw new moodle_exception('ssodisabled', 'auth_lmslabs2fa');
 }
+
+$authurl = get_config('auth_lmslabs2fa', 'authurl');
+if (empty($authurl)) {
+    throw new moodle_exception('sso_notconfigured', 'auth_lmslabs2fa');
+}
+
+// Remember where to go afterwards (local addresses only).
+$wantsurl = optional_param('wantsurl', '', PARAM_LOCALURL);
+$SESSION->lmslabs2fa_sso_wantsurl = $wantsurl ?: null;
 
 // Generate state token for CSRF protection.
 $state = bin2hex(random_bytes(16));
 $SESSION->lmslabs2fa_oauth_state = $state;
 
-// Build authorization URL.
 $params = [
     'response_type' => 'code',
     'client_id' => get_config('auth_lmslabs2fa', 'clientid'),
-    'redirect_uri' => (new moodle_url('/auth/lmslabs2fa/sso/callback.php'))->out(false),
+    'redirect_uri' => sso_client::redirect_uri(),
     'scope' => 'openid email profile',
     'state' => $state,
 ];
 
-$authurl = get_config('auth_lmslabs2fa', 'authurl');
-if (empty($authurl)) {
-    throw new moodle_exception('SSO authorization URL not configured');
-}
-
-// Redirect to identity provider.
-redirect($authurl . '?' . http_build_query($params));
+redirect($authurl . (strpos($authurl, '?') === false ? '?' : '&') . http_build_query($params, '', '&'));

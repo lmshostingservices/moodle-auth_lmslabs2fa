@@ -65,56 +65,73 @@ function auth_lmslabs2fa_user_has_role(int $userid, array $roleshortnames): bool
 }
 
 /**
- * Determine whether 2FA should be enforced for the given user, based on the
- * plugin's role enforcement settings.
+ * Whether the plugin is switched on in Manage authentication.
  *
- * Logic:
- *   - Site admins → checked if enforce_admins is enabled (default: 1).
- *   - All other roles → dynamically read from enforce_role_{shortname} settings.
- *     Any Moodle role whose checkbox is ticked triggers 2FA for users who hold
- *     that role in any context (system, category, course, or module).
- *   - Backward compat: legacy enforce_teachers / enforce_students settings are
- *     still honoured so sites upgrading from v1.3.x are unaffected.
+ * Nothing is enforced until a site administrator enables the plugin there.
+ *
+ * @return bool
+ */
+function auth_lmslabs2fa_is_enabled(): bool {
+    return is_enabled_auth('lmslabs2fa');
+}
+
+/**
+ * Determine whether 2FA must be completed by the given user.
+ *
+ * One rule, used by every check in the plugin:
+ *   - Nothing is enforced while the plugin is not enabled in Manage authentication.
+ *   - Site admins: enforced when "Enforce 2FA for Site Administrators" is on. This is
+ *     free and works without an LMS Labs account.
+ *   - Other roles (enforce_role_{shortname}, and the legacy enforce_teachers /
+ *     enforce_students settings): enforced only once the plugin is unlocked, because
+ *     role enforcement is part of the one-time LMS Labs unlock. The plugin settings page
+ *     says clearly whether role enforcement is active.
  *
  * @param object $user  A Moodle user object (must have ->id).
  * @return bool
  */
 function auth_lmslabs2fa_user_requires_2fa($user): bool {
+    if (!auth_lmslabs2fa_is_enabled()) {
+        return false;
+    }
     $config = get_config('auth_lmslabs2fa');
 
     // Site administrators (is_siteadmin — not a Moodle role assignment).
-    // Default is 1 (enabled) — preserves the original "admins-only" behaviour.
     $enforceadmins = isset($config->enforce_admins) ? (int)$config->enforce_admins : 1;
     if ($enforceadmins && is_siteadmin($user)) {
         return true;
     }
 
-    // Dynamic role enforcement: collect every enabled enforce_role_{shortname}
-    // in one pass, then fire a single DB query.
-    $enabledshortnames = [];
-    $allroles = get_all_roles();
-    foreach ($allroles as $role) {
+    $shortnames = auth_lmslabs2fa_enforced_roles();
+    if (empty($shortnames) || !auth_lmslabs2fa_user_has_role($user->id, $shortnames)) {
+        return false;
+    }
+    return \auth_lmslabs2fa\unlock_verifier::can_use();
+}
+
+/**
+ * Shortnames of the roles (other than site administrators) that must use 2FA.
+ *
+ * @return string[]
+ */
+function auth_lmslabs2fa_enforced_roles(): array {
+    $config = get_config('auth_lmslabs2fa');
+    $shortnames = [];
+    foreach (get_all_roles() as $role) {
         $key = 'enforce_role_' . $role->shortname;
         if (!empty($config->$key)) {
-            $enabledshortnames[] = $role->shortname;
+            $shortnames[] = $role->shortname;
         }
     }
-    if (!empty($enabledshortnames) && auth_lmslabs2fa_user_has_role($user->id, $enabledshortnames)) {
-        return true;
+    // Legacy settings from versions 1.3.x.
+    if (!empty($config->enforce_teachers)) {
+        $shortnames[] = 'editingteacher';
+        $shortnames[] = 'teacher';
     }
-
-    // Backward compatibility: honour legacy enforce_teachers / enforce_students
-    // so sites upgrading from v1.3.x are not left without enforcement.
-    $enforceteachers = isset($config->enforce_teachers) ? (int)$config->enforce_teachers : 0;
-    if ($enforceteachers && auth_lmslabs2fa_user_has_role($user->id, ['editingteacher', 'teacher'])) {
-        return true;
+    if (!empty($config->enforce_students)) {
+        $shortnames[] = 'student';
     }
-    $enforcestudents = isset($config->enforce_students) ? (int)$config->enforce_students : 0;
-    if ($enforcestudents && auth_lmslabs2fa_user_has_role($user->id, ['student'])) {
-        return true;
-    }
-
-    return false;
+    return array_values(array_unique($shortnames));
 }
 
 /**
@@ -169,25 +186,46 @@ function auth_lmslabs2fa_user_sso_allowed($user): bool {
 }
 
 /**
- * Called after require_login() on every page load.
- * Enforces 2FA for users whose role has 2FA enabled in the plugin settings.
+ * Called after require_login() on every request that requires a signed-in user.
+ *
+ * A session that has passed only the password may do nothing else until the second
+ * factor is entered: page requests are sent to the 2FA page, and AJAX, web service and
+ * other requests that cannot be redirected are refused with an exception. The only
+ * exceptions are the 2FA page itself, logout, and the upgrade screen while Moodle
+ * needs upgrading.
+ *
+ * @param mixed $courseorid Course passed to require_login().
+ * @param bool|null $autologinguest Passed by require_login(), unused.
+ * @param mixed $cm Passed by require_login(), unused.
+ * @param bool|null $setwantsurltome Passed by require_login(), unused.
+ * @param bool|null $preventredirect Whether require_login() was asked not to redirect.
  */
-function auth_lmslabs2fa_after_require_login() {
-    global $USER, $SESSION;
+function auth_lmslabs2fa_after_require_login(
+    $courseorid = null,
+    $autologinguest = null,
+    $cm = null,
+    $setwantsurltome = null,
+    $preventredirect = null
+) {
+    auth_lmslabs2fa_enforce((bool)$preventredirect);
+}
+
+/**
+ * Enforces the second factor for the current session.
+ *
+ * @param bool $preventredirect Throw instead of redirecting.
+ */
+function auth_lmslabs2fa_enforce(bool $preventredirect = false): void {
+    global $USER, $SESSION, $SCRIPT;
+    static $running = false;
+
+    // Redirecting can print a page, which runs the page hook again: check only once.
+    if ($running) {
+        return;
+    }
 
     // Not logged in or guest — nothing to do.
     if (!isloggedin() || isguestuser()) {
-        return;
-    }
-
-    // Check role-based enforcement settings.
-    if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
-        return;
-    }
-
-    // Token-authenticated web-service calls must return the service response,
-    // not an interactive 2FA redirect. Moodle still rejects invalid tokens.
-    if (auth_lmslabs2fa_bypass_webservice_request()) {
         return;
     }
 
@@ -196,47 +234,49 @@ function auth_lmslabs2fa_after_require_login() {
         return;
     }
 
-    // Get current script path safely (some pages don't set $PAGE->url).
-    $scriptname = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
-
-    // Don't redirect if already on 2FA pages (prevent redirect loop).
-    if (strpos($scriptname, '/auth/lmslabs2fa/') !== false) {
+    // An administrator who passed 2FA is logged in as another user.
+    if (\core\session\manager::is_loggedinas()) {
         return;
     }
 
-    // Don't redirect on AJAX requests.
-    if (defined('AJAX_SCRIPT') && AJAX_SCRIPT) {
+    if (!auth_lmslabs2fa_user_requires_2fa($USER)) {
         return;
     }
 
-    // Don't redirect during logout.
-    if (strpos($scriptname, '/login/logout.php') !== false) {
+    // Token-authenticated web-service calls, only when the administrator allowed it.
+    if (auth_lmslabs2fa_bypass_webservice_request()) {
         return;
     }
 
-    // BUG-2FA-3 FIX: Previously bypassed 2FA for ALL /admin/ URLs — a security
-    // hole allowing unverified admins to access any admin page. Now only the
-    // upgrade/install paths (which run before Moodle session is fully available)
-    // are exempted. All other admin pages correctly enforce 2FA.
-    $isupgradepath = strpos($scriptname, '/admin/cli/') !== false
-        || preg_match('#/admin/(upgrade|index)\.php$#', $scriptname);
-    if ($isupgradepath) {
+    $script = (string)$SCRIPT;
+    if ($script === '/auth/lmslabs2fa/login.php' || $script === '/login/logout.php') {
+        return;
+    }
+    // Let a pending Moodle upgrade run; the 2FA page needs the upgraded code.
+    if ($script === '/admin/index.php' && moodle_needs_upgrading()) {
         return;
     }
 
-    // BUG-2FA-10 FIX: Preserve the page the user was trying to reach so we can
-    // redirect them back there after 2FA is complete, instead of always landing on /my.
+    $cannotredirect = $preventredirect
+        || (defined('AJAX_SCRIPT') && AJAX_SCRIPT)
+        || (defined('WS_SERVER') && WS_SERVER)
+        || (defined('CLI_SCRIPT') && CLI_SCRIPT);
+    if ($cannotredirect) {
+        throw new \moodle_exception('twofactorrequired', 'auth_lmslabs2fa');
+    }
+
+    // Return the user to the page they asked for once 2FA is complete.
+    $running = true;
     $SESSION->lmslabs2fa_wantsurl = qualified_me();
-
-    // Redirect to 2FA verification.
     redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
 /**
- * Extend navigation — can be used for admin menu items.
+ * Before any page is sent (Moodle 4.0 to 4.3; 4.4+ uses the hook in db/hooks.php).
  *
- * @param global_navigation $navigation
+ * Covers pages that do not call require_login(), so an unverified session cannot use
+ * any page of the site.
  */
-function auth_lmslabs2fa_extend_navigation(global_navigation $navigation) {
-    // Navigation extensions if needed.
+function auth_lmslabs2fa_before_http_headers() {
+    auth_lmslabs2fa_enforce();
 }

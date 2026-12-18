@@ -132,7 +132,6 @@ class totp {
         // autoloadable on every Moodle install, so qr_data_uri() returned null and
         // users only ever saw the deep-link button and the manual key — no QR code,
         // despite the page telling them to scan one.
-        require_once(__DIR__ . '/qrencoder.php');
         $datauri = qrencoder::data_uri($url, 240);
         if ($datauri !== null) {
             return $datauri;

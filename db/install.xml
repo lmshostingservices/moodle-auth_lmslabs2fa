@@ -5,7 +5,7 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="User ID"/>
-        <FIELD NAME="secret" TYPE="text" NOTNULL="true" COMMENT="Encrypted TOTP secret"/>
+        <FIELD NAME="secret" TYPE="text" NOTNULL="true" COMMENT="TOTP secret, encrypted with core encryption"/>
         <FIELD NAME="confirmed" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Whether 2FA has been confirmed"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Time record was created"/>
         <FIELD NAME="lastcode" TYPE="char" LENGTH="6" NOTNULL="false" COMMENT="Last verified TOTP code — replay attack prevention; NULL = never verified (v1.3.3)"/>

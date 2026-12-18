@@ -25,8 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_lmslabs2fa';
-$plugin->version   = 2026120900;
+$plugin->version   = 2026121801;
 $plugin->requires  = 2022041900; // Moodle 4.0+.
 $plugin->supported = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '2.0.0'; // Renamed from auth_simple2fa.
+$plugin->release   = '2.1.0';
+$plugin->release_prev = '2.0.0';

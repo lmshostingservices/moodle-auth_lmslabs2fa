@@ -27,13 +27,12 @@ require_login();
 
 global $SESSION, $PAGE, $OUTPUT;
 
-// If not verified, redirect back to login.
+// If not verified, the after_require_login callback has already sent the user to login.php.
 if (empty($SESSION->lmslabs2fa_verified)) {
     redirect(new moodle_url('/auth/lmslabs2fa/login.php'));
 }
 
-// BUG-2FA-10 FIX: Retrieve and clear the wantsurl stored before the 2FA redirect.
-// Falls back to /my if no wantsurl was stored.
+// Return to the page the user asked for before the 2FA step.
 $wantsurl = !empty($SESSION->lmslabs2fa_wantsurl) ? $SESSION->lmslabs2fa_wantsurl : null;
 unset($SESSION->lmslabs2fa_wantsurl);
 
@@ -43,26 +42,8 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_title(get_string('twofactorauth', 'auth_lmslabs2fa'));
 
 echo $OUTPUT->header();
-
-echo html_writer::start_div('lmslabs2fa-success', ['style' => 'max-width: 400px; margin: 60px auto; text-align: center;']);
-
-// Success icon.
-echo html_writer::tag('div', '✓', ['style' => 'font-size: 60px; color: #28a745; margin-bottom: 20px;']);
-
-echo html_writer::tag('h2', get_string('twofacomplete', 'auth_lmslabs2fa'));
-
-echo html_writer::tag(
-    'p',
-    'Your identity has been verified. You now have full access to the site.',
-    ['style' => 'color: #666; margin: 20px 0;']
-);
-
-echo html_writer::link(
-    $wantsurl ?: new moodle_url('/my'),
-    get_string('continue', 'auth_lmslabs2fa'),
-    ['class' => 'btn btn-primary', 'style' => 'padding: 10px 30px;']
-);
-
-echo html_writer::end_div();
-
+echo $OUTPUT->render_from_template('auth_lmslabs2fa/verified', [
+    'continueurl' => $wantsurl ?: (new moodle_url('/my'))->out(false),
+    'newdeviceurl' => (new moodle_url('/auth/lmslabs2fa/newdevice.php'))->out(false),
+]);
 echo $OUTPUT->footer();

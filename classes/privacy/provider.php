@@ -62,6 +62,9 @@ class provider implements
         $collection->add_external_location_link('ssoprovider', [
             'email' => 'privacy:metadata:ssoprovider:email',
         ], 'privacy:metadata:ssoprovider');
+        $collection->add_external_location_link('lms_labs_unlock', [
+            'siteid' => 'privacy:metadata:lms_labs_unlock:siteid',
+        ], 'privacy:metadata:lms_labs_unlock');
         return $collection;
     }
 

@@ -25,41 +25,50 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    // Moodle loads plugin settings while building the wider administration tree.
-    // Keep the network-backed unlock check on this plugin's own settings page.
-    $currentsection = optional_param('section', '', PARAM_ALPHAEXT);
-    if ($currentsection === 'authsettinglmslabs2fa' && class_exists('\auth_lmslabs2fa\\unlock_verifier')) {
-        if (!\auth_lmslabs2fa\unlock_verifier::is_unlocked()) {
-            \core\notification::warning(get_string('unlock_required', 'auth_lmslabs2fa'));
-        }
-    }
-
-    // Quick Start Guide - Big instruction box at the top.
-    $quickstarthtml = '<div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;' .
-        ' padding: 20px; border-radius: 8px; margin-bottom: 20px;">' .
-        '<h3 style="margin: 0 0 10px 0; font-size: 18px; color: white !important;">Quick Start: 2FA Only (No' .
-            ' Settings Required!)</h3>' .
-        '<p style="margin: 0 0 15px 0; font-size: 14px; opacity: 0.95;">' .
-        'If you only need Two-Factor Authentication for admin accounts, <strong>you don\'t need to fill in any' .
-            ' settings on this page</strong>. ' .
-        'Just enable the plugin and you\'re done!</p>' .
-        '<div style="background: rgba(255,255,255,0.15); padding: 15px; border-radius: 6px;">' .
-        '<p style="margin: 0 0 10px 0; font-size: 14px;"><strong>How it works:</strong></p>' .
-        '<ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8;">' .
-        '<li>Enable LMS Labs Two-Factor Login in <em>Authentication → Manage authentication</em> (click the eye icon)</li>' .
-        '<li>When an admin next logs in, they\'ll see a QR code to scan with their authenticator app</li>' .
-        '<li>They can also manually enter the secret code if QR scanning isn\'t available</li>' .
-        '<li>After verifying the 6-digit code, 2FA is active for that admin account</li>' .
-        '</ol></div>' .
-        '<p style="margin: 15px 0 0 0; font-size: 12px; opacity: 0.8;">' .
-        'Compatible with: Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, and any TOTP app.</p>' .
-        '</div>';
-
-    $settings->add(new admin_setting_heading(
-        'auth_lmslabs2fa/quickstart',
-        '',
-        $quickstarthtml
+    $ADMIN->add('authsettings', new admin_externalpage(
+        'auth_lmslabs2fa_manage',
+        get_string('manage_title', 'auth_lmslabs2fa'),
+        new moodle_url('/auth/lmslabs2fa/manage.php'),
+        'moodle/site:config'
     ));
+    $ADMIN->add('authsettings', new admin_externalpage(
+        'auth_lmslabs2fa_unlock',
+        get_string('unlock_title', 'auth_lmslabs2fa'),
+        new moodle_url('/auth/lmslabs2fa/unlock.php'),
+        'moodle/site:config'
+    ));
+
+    // Status box: only on this plugin's own settings page. It makes no network request.
+    $currentsection = optional_param('section', '', PARAM_ALPHANUMEXT);
+    if ($currentsection === 'authsettinglmslabs2fa') {
+        require_once($CFG->dirroot . '/auth/lmslabs2fa/lib.php');
+        $enabled = auth_lmslabs2fa_is_enabled();
+        $admins = get_config('auth_lmslabs2fa', 'enforce_admins');
+        $admins = ($admins === false || (int)$admins === 1);
+        $unlocked = \auth_lmslabs2fa\unlock_verifier::is_unlocked();
+        $roles = auth_lmslabs2fa_enforced_roles();
+        $line = function (bool $on, string $key, $a = null) {
+            $class = $on ? 'auth-lmslabs2fa-badge-on' : 'auth-lmslabs2fa-badge-off';
+            return html_writer::tag('li', html_writer::span(get_string($on ? 'status_on' : 'status_off', 'auth_lmslabs2fa'), $class)
+                . ' ' . get_string($key, 'auth_lmslabs2fa', $a));
+        };
+        $manageauthsurl = (new moodle_url('/admin/settings.php', ['section' => 'manageauths']))->out(false);
+        $items = $line($enabled, 'status_enabled', $manageauthsurl)
+            . $line($enabled && $admins, 'status_admins')
+            . $line($enabled && $unlocked && !empty($roles), 'status_roles', $roles ? implode(', ', $roles) : '-')
+            . $line($enabled && $unlocked && get_config('auth_lmslabs2fa', 'enablesso'), 'status_sso')
+            . $line($unlocked, 'status_unlocked', (new moodle_url('/auth/lmslabs2fa/unlock.php'))->out(false));
+        $statushtml = html_writer::div(html_writer::tag('ul', $items), 'auth-lmslabs2fa-status');
+        $settings->add(new admin_setting_heading(
+            'auth_lmslabs2fa/status',
+            get_string('status_heading', 'auth_lmslabs2fa'),
+            $statushtml . get_string('quickstart_desc', 'auth_lmslabs2fa', (object)[
+                'manageauths' => $manageauthsurl,
+                'unlock' => (new moodle_url('/auth/lmslabs2fa/unlock.php'))->out(false),
+                'manage' => (new moodle_url('/auth/lmslabs2fa/manage.php'))->out(false),
+            ])
+        ));
+    }
 
     // Check if Central Config plugin is installed (provides site-wide credentials).
     $centralconfiginstalled = file_exists($CFG->dirroot . '/local/aiconfig/version.php');
@@ -154,6 +163,20 @@ if ($hassiteconfig) {
         get_string('userinfourl', 'auth_lmslabs2fa'),
         get_string('userinfourl_desc', 'auth_lmslabs2fa'),
         ''
+    ));
+
+    // Account matching rules.
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_lmslabs2fa/sso_create_accounts',
+        get_string('sso_create_accounts', 'auth_lmslabs2fa'),
+        get_string('sso_create_accounts_desc', 'auth_lmslabs2fa'),
+        0
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_lmslabs2fa/sso_trust_email',
+        get_string('sso_trust_email', 'auth_lmslabs2fa'),
+        get_string('sso_trust_email_desc', 'auth_lmslabs2fa'),
+        0
     ));
 
     // Web service bypass.
